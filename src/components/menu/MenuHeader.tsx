@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils";
 import gsap from "gsap";
 
 interface MenuHeaderProps {
-  activeMenu: "brunch" | "dinner" | "late-night";
-  onMenuChange: (menu: "brunch" | "dinner" | "late-night") => void;
+  activeMenu: "brunch" | "dinner";
+  onMenuChange: (menu: "brunch" | "dinner") => void;
 }
 
 export default function MenuHeader({ activeMenu, onMenuChange }: MenuHeaderProps) {
@@ -15,7 +15,6 @@ export default function MenuHeader({ activeMenu, onMenuChange }: MenuHeaderProps
   const starRef = useRef<HTMLDivElement>(null);
   const brunchRef = useRef<HTMLParagraphElement>(null);
   const dinnerRef = useRef<HTMLParagraphElement>(null);
-  const lateNightRef = useRef<HTMLParagraphElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
 
   // Initial fade-in animation
@@ -35,16 +34,9 @@ export default function MenuHeader({ activeMenu, onMenuChange }: MenuHeaderProps
 
   // Animate star movement when active menu changes
   useEffect(() => {
-    if (!starRef.current || !brunchRef.current || !dinnerRef.current || !lateNightRef.current) return;
+    if (!starRef.current || !brunchRef.current || !dinnerRef.current) return;
 
-    let targetRef: HTMLParagraphElement;
-    if (activeMenu === "brunch") {
-      targetRef = brunchRef.current;
-    } else if (activeMenu === "dinner") {
-      targetRef = dinnerRef.current;
-    } else {
-      targetRef = lateNightRef.current;
-    }
+    const targetRef = activeMenu === "brunch" ? brunchRef.current : dinnerRef.current;
     
     const targetRect = targetRef.getBoundingClientRect();
     const containerRect = targetRef.parentElement?.getBoundingClientRect();
@@ -58,7 +50,7 @@ export default function MenuHeader({ activeMenu, onMenuChange }: MenuHeaderProps
       left: leftPosition,
       duration: 0.6,
       ease: "power2.inOut",
-      rotate: activeMenu === "brunch" ? 0 : activeMenu === "dinner" ? 180 : 90
+      rotate: activeMenu === "brunch" ? 0 : 180
     });
   }, [activeMenu]);
 
@@ -114,17 +106,6 @@ export default function MenuHeader({ activeMenu, onMenuChange }: MenuHeaderProps
             onClick={() => onMenuChange("dinner")}
           >
             Dinner
-          </p>
-          <p
-            ref={lateNightRef}
-            className={cn(
-              "menu-tab-item cursor-pointer",
-              theme === "day" ? "menu-tab-item-day" : "menu-tab-item-night"
-            )}
-            style={{ fontWeight: activeMenu === "late-night" ? 600 : 400 }}
-            onClick={() => onMenuChange("late-night")}
-          >
-            Late Night
           </p>
         </div>
 

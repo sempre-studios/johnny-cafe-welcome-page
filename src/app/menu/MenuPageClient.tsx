@@ -11,12 +11,11 @@ import gsap from "gsap";
 interface MenuPageClientProps {
   brunchCategories: Record<string, MenuItemData[]>;
   dinnerCategories: Record<string, MenuItemData[]>;
-  lateNightCategories: Record<string, MenuItemData[]>;
 }
 
-export default function MenuPageClient({ brunchCategories, dinnerCategories, lateNightCategories }: MenuPageClientProps) {
+export default function MenuPageClient({ brunchCategories, dinnerCategories }: MenuPageClientProps) {
   const { theme } = useTheme();
-  const [activeMenu, setActiveMenu] = useState<"brunch" | "dinner" | "late-night">("brunch");
+  const [activeMenu, setActiveMenu] = useState<"brunch" | "dinner">("brunch");
   const [isAnimating, setIsAnimating] = useState(false);
   const [bgTileCount, setBgTileCount] = useState(90);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -59,7 +58,7 @@ export default function MenuPageClient({ brunchCategories, dinnerCategories, lat
     return () => ctx.revert();
   }, []);
 
-  const handleMenuChange = (menu: "brunch" | "dinner" | "late-night") => {
+  const handleMenuChange = (menu: "brunch" | "dinner") => {
     if (menu === activeMenu || isAnimating) return;
 
     setIsAnimating(true);
@@ -120,13 +119,6 @@ export default function MenuPageClient({ brunchCategories, dinnerCategories, lat
     'bread_selection',
     'rice_selection',
     'sides_accompaniments'
-  ];
-
-  // Define category order for late night menu
-  const lateNightCategoryOrder = [
-    'small_plates',
-    'jazz_bar_bites',
-    'desserts'
   ];
 
   return (
@@ -231,25 +223,6 @@ export default function MenuPageClient({ brunchCategories, dinnerCategories, lat
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-24 gap-y-8 w-full">
                 {dinnerCategoryOrder.map((categorySlug) => {
                   const items = dinnerCategories[categorySlug];
-                  if (!items || items.length === 0) {
-                    return null;
-                  }
-                  return (
-                    <CategorySection
-                      key={categorySlug}
-                      title={getCategoryDisplayTitle(categorySlug)}
-                      items={items}
-                    />
-                  );
-                })}
-              </div>
-            )}
-            
-            {/* Late Night Menu Sections */}
-            {activeMenu === "late-night" && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-24 gap-y-8 w-full">
-                {lateNightCategoryOrder.map((categorySlug) => {
-                  const items = lateNightCategories[categorySlug];
                   if (!items || items.length === 0) {
                     return null;
                   }
