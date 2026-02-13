@@ -11,6 +11,7 @@ interface ReservationEmailParams {
   mealType: string
   date: string
   time: string
+  name: string
   email: string
   phone: string
 }
@@ -131,7 +132,7 @@ function getReservationEmailTemplateId(): number | null {
  * Generate HTML email template for reservation
  */
 function generateReservationEmailHTML(params: ReservationEmailParams): string {
-  const { partySize, mealType, date, time, email, phone } = params
+  const { partySize, mealType, date, time, name, email, phone } = params
   
   // Format date for display
   const formattedDate = date ? new Date(date).toLocaleDateString('en-US', {
@@ -161,6 +162,7 @@ function generateReservationEmailHTML(params: ReservationEmailParams): string {
     </p>
     
     <div style="background-color: #f9f9f9; padding: 20px; border-radius: 6px; margin: 20px 0;">
+      <p style="margin: 10px 0;"><strong>Name:</strong> ${name}</p>
       <p style="margin: 10px 0;"><strong>Party Size:</strong> ${partySize}</p>
       <p style="margin: 10px 0;"><strong>What for:</strong> ${formattedMealType}</p>
       <p style="margin: 10px 0;"><strong>Date:</strong> ${formattedDate}</p>
@@ -182,7 +184,7 @@ function generateReservationEmailHTML(params: ReservationEmailParams): string {
  * Generate plain text email template for reservation
  */
 function generateReservationEmailText(params: ReservationEmailParams): string {
-  const { partySize, mealType, date, time, email, phone } = params
+  const { partySize, mealType, date, time, name, email, phone } = params
   
   // Format date for display
   const formattedDate = date ? new Date(date).toLocaleDateString('en-US', {
@@ -200,6 +202,7 @@ New Reservation Request
 
 You have received a new reservation request:
 
+Name: ${name}
 Party Size: ${partySize}
 What for: ${formattedMealType}
 Date: ${formattedDate}
@@ -218,7 +221,7 @@ export async function sendReservationEmail(params: ReservationEmailParams, busin
   const startTime = Date.now()
   
   try {
-    const { partySize, mealType, date, time, email, phone } = params
+    const { partySize, mealType, date, time, name, email, phone } = params
     
     // Log email attempt
     logEmailEvent({
@@ -228,6 +231,7 @@ export async function sendReservationEmail(params: ReservationEmailParams, busin
       environment: process.env.NODE_ENV || 'unknown',
       reservationContext: {
         customerEmail: email,
+        customerName: name,
         date,
         time,
         partySize,
@@ -237,7 +241,7 @@ export async function sendReservationEmail(params: ReservationEmailParams, busin
     })
     
     // Validate required parameters
-    if (!partySize || !mealType || !date || !time || !email || !phone) {
+    if (!partySize || !mealType || !date || !time || !name || !email || !phone) {
       const errorMsg = 'All reservation fields are required'
       logEmailEvent({
         eventType: 'email_error',
@@ -507,6 +511,7 @@ export async function sendReservationEmail(params: ReservationEmailParams, busin
         mealType: formattedMealType,
         date: formattedDate,
         time: time,
+        name: name,
         email: email,
         phone: phone,
         rawDate: date,
@@ -577,6 +582,7 @@ export async function sendReservationEmail(params: ReservationEmailParams, busin
           mealType: formattedMealType,
           date: formattedDate,
           time: time,
+          name: name,
           email: email,
           phone: phone,
           rawDate: date,
