@@ -26,6 +26,7 @@ interface EmailLogData {
   environment: string
   reservationContext?: {
     customerEmail?: string
+    customerName?: string
     date?: string
     time?: string
     partySize?: string | number
@@ -64,6 +65,23 @@ function logEmailEvent(data: EmailLogData): void {
   } else {
     console.log(`[EMAIL_TRACKING] ${logEntry}`)
   }
+}
+
+/**
+ * Format time from "HH:MM" (24h) to "h:mm aa" (e.g. "2:30 PM") for email display.
+ * Handles both 24h and partial formats. Returns original string if parsing fails.
+ */
+function formatTimeForDisplay(timeStr: string | undefined | null): string {
+  if (!timeStr || typeof timeStr !== 'string') return timeStr || ''
+  const trimmed = timeStr.trim()
+  if (!trimmed) return ''
+  const parts = trimmed.split(':')
+  const hours = parseInt(parts[0], 10)
+  const minutes = parseInt(parts[1] || '0', 10)
+  if (isNaN(hours)) return trimmed
+  const period = hours >= 12 ? 'PM' : 'AM'
+  const displayHours = hours % 12 || 12
+  return `${displayHours}:${minutes.toString().padStart(2, '0')} ${period}`
 }
 
 /**
@@ -145,6 +163,9 @@ function generateReservationEmailHTML(params: ReservationEmailParams): string {
   // Format meal type for display
   const formattedMealType = mealType === 'brunch' ? 'Brunch' : mealType === 'dinner' ? 'Dinner' : 'Jazz'
   
+  // Format time for display (e.g. "14:30" -> "2:30 PM")
+  const displayTime = formatTimeForDisplay(time) || time
+  
   return `
 <!DOCTYPE html>
 <html>
@@ -166,7 +187,7 @@ function generateReservationEmailHTML(params: ReservationEmailParams): string {
       <p style="margin: 10px 0;"><strong>Party Size:</strong> ${partySize}</p>
       <p style="margin: 10px 0;"><strong>What for:</strong> ${formattedMealType}</p>
       <p style="margin: 10px 0;"><strong>Date:</strong> ${formattedDate}</p>
-      <p style="margin: 10px 0;"><strong>Time:</strong> ${time}</p>
+      <p style="margin: 10px 0;"><strong>Time:</strong> ${displayTime}</p>
       <p style="margin: 10px 0;"><strong>Email:</strong> <a href="mailto:${email}" style="color: #334D2D; text-decoration: none;">${email}</a></p>
       <p style="margin: 10px 0;"><strong>Phone:</strong> <a href="tel:${phone}" style="color: #334D2D; text-decoration: none;">${phone}</a></p>
     </div>
@@ -197,6 +218,9 @@ function generateReservationEmailText(params: ReservationEmailParams): string {
   // Format meal type for display
   const formattedMealType = mealType === 'brunch' ? 'Brunch' : mealType === 'dinner' ? 'Dinner' : 'Jazz'
   
+  // Format time for display
+  const displayTime = formatTimeForDisplay(time) || time
+  
   return `
 New Reservation Request
 
@@ -206,7 +230,7 @@ Name: ${name}
 Party Size: ${partySize}
 What for: ${formattedMealType}
 Date: ${formattedDate}
-Time: ${time}
+Time: ${displayTime}
 Email: ${email}
 Phone: ${phone}
 
@@ -501,16 +525,21 @@ export async function sendReservationEmail(params: ReservationEmailParams, busin
     // Format meal type for display
     const formattedMealType = params.mealType === 'brunch' ? 'Brunch' : params.mealType === 'dinner' ? 'Dinner' : 'Jazz'
     
+    // Format time for display (e.g. "14:30" -> "2:30 PM") - pass both variants for Brevo template compatibility
+    const formattedTime = formatTimeForDisplay(time) || time
+    
     // Use Brevo template if template ID is configured
     if (templateId) {
       sendSmtpEmail.templateId = templateId
       
-      // Set template parameters for reservation email
+      // Set template parameters for reservation email - timeFormatted is used by Brevo template
       sendSmtpEmail.params = {
         partySize: partySize,
         mealType: formattedMealType,
         date: formattedDate,
-        time: time,
+        timeFormatted: formattedTime,
+        time: formattedTime,
+        reservationTime: formattedTime,
         name: name,
         email: email,
         phone: phone,
@@ -581,7 +610,9 @@ export async function sendReservationEmail(params: ReservationEmailParams, busin
           partySize: partySize,
           mealType: formattedMealType,
           date: formattedDate,
-          time: time,
+          timeFormatted: formattedTime,
+          time: formattedTime,
+          reservationTime: formattedTime,
           name: name,
           email: email,
           phone: phone,
@@ -819,6 +850,9 @@ function generateReservationConfirmationEmailHTML(params: SendReservationConfirm
   // Format meal type for display
   const formattedMealType = mealType === 'brunch' ? 'Brunch' : mealType === 'dinner' ? 'Dinner' : 'Jazz'
   
+  // Format time for display (e.g. "14:30" -> "2:30 PM")
+  const displayTime = formatTimeForDisplay(reservationTime) || reservationTime
+  
   return `
 <!DOCTYPE html>
 <html>
@@ -841,7 +875,7 @@ function generateReservationConfirmationEmailHTML(params: SendReservationConfirm
     
     <div style="background-color: #f5f5f5; padding: 20px; border-radius: 8px; margin: 20px 0;">
       <p style="margin: 0 0 10px 0;"><strong>Date:</strong> ${formattedDate}</p>
-      <p style="margin: 0 0 10px 0;"><strong>Time:</strong> ${reservationTime}</p>
+      <p style="margin: 0 0 10px 0;"><strong>Time:</strong> ${displayTime}</p>
       <p style="margin: 0 0 10px 0;"><strong>What for:</strong> ${formattedMealType}</p>
       <p style="margin: 0;"><strong>Party Size:</strong> ${partySize} ${partySize === 1 ? 'guest' : 'guests'}</p>
     </div>
@@ -878,13 +912,16 @@ function generateReservationConfirmationEmailText(params: SendReservationConfirm
   // Format meal type for display
   const formattedMealType = mealType === 'brunch' ? 'Brunch' : mealType === 'dinner' ? 'Dinner' : 'Jazz'
   
+  // Format time for display
+  const displayTime = formatTimeForDisplay(reservationTime) || reservationTime
+  
   return `
 Thanks for booking with Johnny G's!
 
 We've received your reservation and can't wait to host you.
 
 Date: ${formattedDate}
-Time: ${reservationTime}
+Time: ${displayTime}
 What for: ${formattedMealType}
 Party Size: ${partySize} ${partySize === 1 ? 'guest' : 'guests'}
 
@@ -1092,6 +1129,9 @@ export async function sendReservationConfirmationEmail(params: SendReservationCo
     // Format meal type for template
     const formattedMealType = mealType === 'brunch' ? 'Brunch' : mealType === 'dinner' ? 'Dinner' : 'Jazz'
     
+    // Format time for display (e.g. "14:30" -> "2:30 PM") - pass both variants for Brevo template compatibility
+    const formattedTime = formatTimeForDisplay(reservationTime) || reservationTime
+    
     // Create email object
     const sendSmtpEmail = new SendSmtpEmail()
     sendSmtpEmail.subject = 'Reservation Confirmed'
@@ -1114,7 +1154,9 @@ export async function sendReservationConfirmationEmail(params: SendReservationCo
       sendSmtpEmail.params = {
         customerName: customerName,
         reservationDate: formattedDate,
-        reservationTime: reservationTime,
+        timeFormatted: formattedTime,
+        reservationTime: formattedTime,
+        time: formattedTime,
         mealType: formattedMealType,
         partySize: partySize.toString(),
         rawDate: reservationDate,
@@ -1180,7 +1222,9 @@ export async function sendReservationConfirmationEmail(params: SendReservationCo
         emailPayload.params = {
           customerName: customerName,
           reservationDate: formattedDate,
-          reservationTime: reservationTime,
+          timeFormatted: formattedTime,
+          reservationTime: formattedTime,
+          time: formattedTime,
           mealType: formattedMealType,
           partySize: partySize.toString(),
           rawDate: reservationDate,

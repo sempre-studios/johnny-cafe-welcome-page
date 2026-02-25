@@ -14,11 +14,19 @@ import { generateMusicVenueSchema, generateJazzEventSchema, generateBreadcrumbSc
 import Script from "next/script";
 
 interface EventsClientProps {
+  /**
+   * Initial weekly events (server-rendered).
+   */
   events: EventItemData[];
+  /**
+   * Initial upcoming one-time events (server-rendered).
+   * Used to decide whether to show the Upcoming tab and as initial data.
+   */
+  upcomingEvents?: EventItemData[];
   bands?: Band[];
 }
 
-type EventTab = 'weekly' | 'past' | 'gallery';
+type EventTab = 'weekly' | 'upcoming' | 'past' | 'gallery';
 
 /**
  * Compare two events arrays to detect differences
@@ -68,7 +76,7 @@ function compareEvents(events1: EventItemData[], events2: EventItemData[]): bool
   return false;
 }
 
-export default function EventsClient({ events: initialEvents, bands }: EventsClientProps) {
+export default function EventsClient({ events: initialEvents, upcomingEvents, bands }: EventsClientProps) {
   const { theme } = useTheme();
   const [activeTab, setActiveTab] = useState<EventTab>('weekly');
   const [events, setEvents] = useState<EventItemData[]>(initialEvents);
@@ -86,6 +94,18 @@ export default function EventsClient({ events: initialEvents, bands }: EventsCli
   const handleBandClick = (bandId: string) => {
     setSelectedBandId(bandId);
   };
+
+  // Determine if we should show the Upcoming Events tab
+  const hasUpcomingEvents = Array.isArray(upcomingEvents) && upcomingEvents.length > 0;
+
+  // When switching tabs, seed events with initial data for that tab if available
+  useEffect(() => {
+    if (activeTab === 'weekly') {
+      setEvents(initialEvents);
+    } else if (activeTab === 'upcoming' && hasUpcomingEvents && upcomingEvents) {
+      setEvents(upcomingEvents);
+    }
+  }, [activeTab, initialEvents, upcomingEvents, hasUpcomingEvents]);
 
   // Calculate needed background tiles based on content height
   useEffect(() => {
@@ -190,17 +210,63 @@ export default function EventsClient({ events: initialEvents, bands }: EventsCli
     );
 
     if (activeTab === 'gallery') {
-      // Fetch gallery images
+      const CACHE_KEY = `gallery-${businessSlug}`;
+      const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+
       const fetchGalleryImages = async () => {
         setGalleryLoading(true);
         try {
-          const response = await fetch(`/api/events?businessSlug=${encodeURIComponent(businessSlug)}&type=gallery`);
-          if (!response.ok) {
-            throw new Error('Failed to fetch gallery images');
+          // 1. Quick count check to see if cache is still valid
+          const countRes = await fetch(
+            `/api/events?businessSlug=${encodeURIComponent(businessSlug)}&type=gallery&countOnly=true`,
+            { cache: 'no-store' }
+          );
+          const { count: serverCount } = countRes.ok ? await countRes.json() : { count: 0 };
+
+          // 2. Check cache - use if count unchanged and cache exists
+          const cached = (() => {
+            try {
+              const raw = sessionStorage.getItem(CACHE_KEY);
+              if (!raw) return null;
+              const { images, totalCount, fetchedAt } = JSON.parse(raw);
+              if (Date.now() - fetchedAt > CACHE_TTL_MS) return null;
+              if (totalCount !== serverCount) return null; // New images added
+              return { images, totalCount };
+            } catch {
+              return null;
+            }
+          })();
+
+          if (cached && cached.images?.length > 0) {
+            setGalleryImages(cached.images);
+            setGalleryLoading(false);
+            return;
           }
-          
+
+          // 3. Fetch full gallery
+          const response = await fetch(
+            `/api/events?businessSlug=${encodeURIComponent(businessSlug)}&type=gallery`,
+            { cache: 'no-store' }
+          );
+          if (!response.ok) throw new Error('Failed to fetch gallery images');
+
           const data = await response.json();
-          setGalleryImages(data.galleryImages || []);
+          const images = data.galleryImages || [];
+          setGalleryImages(images);
+
+          // Cache for next time (if no new images, we'll use this)
+          try {
+            sessionStorage.setItem(
+              CACHE_KEY,
+              JSON.stringify({
+                images,
+                totalCount: data.totalCount ?? images.length,
+                fetchedAt: Date.now(),
+              })
+            );
+          } catch {
+            /* ignore storage errors */
+          }
         } catch (error) {
           console.error('Error fetching gallery images:', error);
           setGalleryImages([]);
@@ -213,11 +279,12 @@ export default function EventsClient({ events: initialEvents, bands }: EventsCli
       return;
     }
 
-    // Fetch events for other tabs (weekly, past)
+    // Fetch events for other tabs (weekly, upcoming, past)
     const fetchEvents = async () => {
       setLoading(true);
       try {
-        const response = await fetch(`/api/events?businessSlug=${encodeURIComponent(businessSlug)}&type=${activeTab}`);
+        const apiType = activeTab === 'upcoming' ? 'live' : activeTab;
+        const response = await fetch(`/api/events?businessSlug=${encodeURIComponent(businessSlug)}&type=${apiType}`);
         if (!response.ok) {
           throw new Error('Failed to fetch events');
         }
@@ -257,7 +324,6 @@ export default function EventsClient({ events: initialEvents, bands }: EventsCli
     }
 
     // Set up real-time subscription (only for event tabs, not gallery)
-    // TypeScript knows activeTab is 'weekly' | 'past' here
     const channel = supabase
       .channel('events-changes')
       .on(
@@ -279,7 +345,8 @@ export default function EventsClient({ events: initialEvents, bands }: EventsCli
           );
           
           try {
-            const response = await fetch(`/api/events?businessSlug=${encodeURIComponent(businessSlug)}&type=${activeTab}`);
+            const apiType = activeTab === 'upcoming' ? 'live' : activeTab;
+            const response = await fetch(`/api/events?businessSlug=${encodeURIComponent(businessSlug)}&type=${apiType}`);
             if (response.ok) {
               const data = await response.json();
               setEvents(data.events || []);
@@ -410,11 +477,14 @@ export default function EventsClient({ events: initialEvents, bands }: EventsCli
               emptyMessage={
                   activeTab === 'weekly'
                       ? 'No weekly events at this time. Check back soon!'
+                      : activeTab === 'upcoming'
+                      ? 'No upcoming events at this time. Check back soon!'
                       : 'No past events available.'
               }
               loading={loading}
               galleryLoading={galleryLoading}
               onBandClick={handleBandClick}
+              showUpcomingTab={hasUpcomingEvents}
           />
       </section>
 
