@@ -7,7 +7,12 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { cn } from "@/lib/utils";
 import { usePageLoadAnimation } from "@/lib/animations/hooks";
 
-export default function HomeHero() {
+interface HomeHeroProps {
+  dayHeroImage?: string;
+  nightHeroImage?: string;
+}
+
+export default function HomeHero({ dayHeroImage, nightHeroImage }: HomeHeroProps = {}) {
   const { theme } = useTheme();
   const router = useRouter();
 
@@ -189,8 +194,8 @@ export default function HomeHero() {
               <Image
                 src={
                   theme === "day"
-                    ? "/home/brunch-frame-bg.jpg"
-                    : "/home/jazz-frame.jpg"
+                    ? (dayHeroImage || "/home/brunch-frame-bg.jpg")
+                    : (nightHeroImage || "/home/jazz-frame.jpg")
                 }
                 alt={theme === "day" ? "Brunch dish" : "Jazz night"}
                 fill

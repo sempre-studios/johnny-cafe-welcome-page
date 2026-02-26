@@ -15,26 +15,10 @@ import { z } from "zod";
 
 /**
  * HomeHeroSection Schema
- * Enforces flat structure with theme-dependent day/night content
  */
 export const HomeHeroSectionSchema = z.object({
-  address: z.string(),
-  title: z.string(),
-  subtitle: z.string(),
-  established: z.string(),
-  daysLabel: z.string(),
-  day: z.object({
-    description: z.string(),
-    hours: z.string(),
-    heroImage: z.string(), // Path to image
-  }),
-  night: z.object({
-    description: z.string(),
-    hours: z.string(),
-    heroImage: z.string(), // Path to image
-  }),
-  reservationPhone: z.string(),
-  reservationLabel: z.string(),
+  dayImage: z.string(),
+  nightImage: z.string(),
 });
 
 export type HomeHeroSectionContent = z.infer<typeof HomeHeroSectionSchema>;

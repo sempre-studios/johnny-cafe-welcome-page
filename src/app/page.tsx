@@ -11,6 +11,8 @@ import { validatePreviewToken } from "@/lib/preview";
 import { getWeeklyEventsForBusiness, formatWeeklyEventDateUppercase } from "@/lib/events";
 import { resolveBusinessSlug } from "@/lib/business-utils";
 
+const DYNAMIC_SECTION_KEYS = ["home_about", "home_menu", "home_events"];
+
 // Prevent caching so draft/published content always reflects latest from Supabase
 export const dynamic = 'force-dynamic';
 
@@ -100,20 +102,19 @@ export default async function Home({ searchParams }: HomeProps = {}) {
     );
   }
 
-  // CMS mode: static hero (non-editable) + dynamic sections (about, menu, events)
   const isDraftMode = resolvedUseDraft;
   const showCanvasHandler = !!previewToken;
-  const DYNAMIC_SECTION_KEYS = ["home_about", "home_menu", "home_events"];
   const editableSections = sections.filter((s) => DYNAMIC_SECTION_KEYS.includes(s.key));
+  const heroSection = sections.find((s) => s.key === "home_hero") ?? null;
 
   return (
     <main
       className={cn("min-h-screen", "transition-colors duration-300")}
       style={{ backgroundColor: "var(--theme-bg-primary)" }}
     >
-      <HomeHero />
       <DynamicSectionsWithPolling
         initialSections={editableSections}
+        initialHeroSection={heroSection}
         businessSlug={businessSlug}
         pageSlug={pageSlug}
         isDraftMode={isDraftMode}

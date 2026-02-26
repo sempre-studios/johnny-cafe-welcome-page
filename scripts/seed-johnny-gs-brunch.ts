@@ -131,25 +131,9 @@ async function createHomePageWithSections(businessId: string): Promise<void> {
   // Create HomeHeroSection based on content.json
   console.log('\nCreating HomeHeroSection...')
   
-  // Build section content from content.json
   const sectionContent = {
-    address: "478 PARLIAMENT ST",
-    title: "JOHNNY G's",
-    subtitle: "Brunch",
-    established: `EST ${contentData.restaurant.established}`,
-    daysLabel: "MONDAY - SUNDAY",
-    day: {
-      description: "Have brunch at one of the oldest Restaurants in Cabbagetown",
-      hours: contentData.hours.breakfast.time,
-      heroImage: "/home/brunch-frame-bg.jpg"
-    },
-    night: {
-      description: "Have dinner at one of the oldest Restaurants in Cabbagetown",
-      hours: contentData.hours.dinner.time,
-      heroImage: "/home/jazz-frame.jpg"
-    },
-    reservationPhone: contentData.reservations.phone.tel,
-    reservationLabel: contentData.reservations.phone.display,
+    dayImage: "/home/brunch-frame-bg.jpg",
+    nightImage: "/home/jazz-frame.jpg",
   }
   
   // Validate content using Zod schema
