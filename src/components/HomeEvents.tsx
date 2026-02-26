@@ -33,7 +33,7 @@ export default function HomeEvents({ events: initialEvents }: HomeEventsProps) {
     const fetchBusinessId = async () => {
       const businessSlug = resolveBusinessSlug(
         undefined,
-        process.env.NEXT_PUBLIC_BUSINESS_SLUG,
+        process.env.NEXT_PUBLIC_ORG_SLUG || process.env.NEXT_PUBLIC_BUSINESS_SLUG,
         'johnny-gs-brunch'
       );
 
@@ -60,7 +60,7 @@ export default function HomeEvents({ events: initialEvents }: HomeEventsProps) {
       try {
         const businessSlug = resolveBusinessSlug(
           undefined,
-          process.env.NEXT_PUBLIC_BUSINESS_SLUG,
+          process.env.NEXT_PUBLIC_ORG_SLUG || process.env.NEXT_PUBLIC_BUSINESS_SLUG,
           'johnny-gs-brunch'
         );
 
@@ -103,7 +103,7 @@ export default function HomeEvents({ events: initialEvents }: HomeEventsProps) {
           // Refetch events to get the latest state
           const businessSlug = resolveBusinessSlug(
             undefined,
-            process.env.NEXT_PUBLIC_BUSINESS_SLUG,
+            process.env.NEXT_PUBLIC_ORG_SLUG || process.env.NEXT_PUBLIC_BUSINESS_SLUG,
             'johnny-gs-brunch'
           );
 

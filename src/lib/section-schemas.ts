@@ -39,6 +39,42 @@ export const HomeHeroSectionSchema = z.object({
 
 export type HomeHeroSectionContent = z.infer<typeof HomeHeroSectionSchema>;
 
+/**
+ * HomeAboutSection Schema
+ */
+export const HomeAboutSectionSchema = z.object({
+  title: z.string(),
+  content: z.string(),
+});
+
+export type HomeAboutSectionContent = z.infer<typeof HomeAboutSectionSchema>;
+
+/**
+ * HomeMenuSection Schema
+ */
+export const HomeMenuSectionSchema = z.object({
+  title: z.string(),
+  images: z.array(z.string()),
+});
+
+export type HomeMenuSectionContent = z.infer<typeof HomeMenuSectionSchema>;
+
+/**
+ * HomeEventsSection Schema
+ */
+export const HomeEventsSectionSchema = z.object({
+  title: z.string(),
+  content: z.string(),
+  upcomingEvents: z.array(
+    z.object({
+      image: z.string(),
+      date: z.string(),
+    })
+  ).optional().default([]),
+});
+
+export type HomeEventsSectionContent = z.infer<typeof HomeEventsSectionSchema>;
+
 // ============================================================================
 // Schema Registry
 // ============================================================================
@@ -48,6 +84,9 @@ export type HomeHeroSectionContent = z.infer<typeof HomeHeroSectionSchema>;
  */
 export const sectionSchemas: Record<string, z.ZodSchema> = {
   HomeHeroSection: HomeHeroSectionSchema,
+  HomeAboutSection: HomeAboutSectionSchema,
+  HomeMenuSection: HomeMenuSectionSchema,
+  HomeEventsSection: HomeEventsSectionSchema,
 };
 
 /**

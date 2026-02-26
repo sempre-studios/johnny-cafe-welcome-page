@@ -74,7 +74,7 @@ export async function POST(request: NextRequest) {
     // Use NEXT_PUBLIC_ORG_SLUG or fallback to 'johnny-gs-brunch'
     const businessSlug = resolveBusinessSlug(
       undefined,
-      process.env.NEXT_PUBLIC_ORG_SLUG,
+      process.env.NEXT_PUBLIC_ORG_SLUG || process.env.NEXT_PUBLIC_BUSINESS_SLUG,
       'johnny-gs-brunch'
     )
     

@@ -134,7 +134,7 @@ export default function EventsClient({ events: initialEvents, upcomingEvents, ba
     const fetchBusinessId = async () => {
       const businessSlug = resolveBusinessSlug(
         undefined,
-        process.env.NEXT_PUBLIC_BUSINESS_SLUG,
+        process.env.NEXT_PUBLIC_ORG_SLUG || process.env.NEXT_PUBLIC_BUSINESS_SLUG,
         'johnny-gs-brunch'
       );
 
@@ -162,7 +162,7 @@ export default function EventsClient({ events: initialEvents, upcomingEvents, ba
 
       const businessSlug = resolveBusinessSlug(
         undefined,
-        process.env.NEXT_PUBLIC_BUSINESS_SLUG,
+        process.env.NEXT_PUBLIC_ORG_SLUG || process.env.NEXT_PUBLIC_BUSINESS_SLUG,
         'johnny-gs-brunch'
       );
 
@@ -205,7 +205,7 @@ export default function EventsClient({ events: initialEvents, upcomingEvents, ba
 
     const businessSlug = resolveBusinessSlug(
       undefined,
-      process.env.NEXT_PUBLIC_BUSINESS_SLUG,
+      process.env.NEXT_PUBLIC_ORG_SLUG || process.env.NEXT_PUBLIC_BUSINESS_SLUG,
       'johnny-gs-brunch'
     );
 
@@ -340,7 +340,7 @@ export default function EventsClient({ events: initialEvents, upcomingEvents, ba
           // Refetch events to get the latest state
           const businessSlug = resolveBusinessSlug(
             undefined,
-            process.env.NEXT_PUBLIC_BUSINESS_SLUG,
+            process.env.NEXT_PUBLIC_ORG_SLUG || process.env.NEXT_PUBLIC_BUSINESS_SLUG,
             'johnny-gs-brunch'
           );
           

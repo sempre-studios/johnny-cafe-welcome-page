@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
     
     const businessSlug = resolveBusinessSlug(
       businessSlugParam || undefined,
-      process.env.NEXT_PUBLIC_BUSINESS_SLUG,
+      process.env.NEXT_PUBLIC_ORG_SLUG || process.env.NEXT_PUBLIC_BUSINESS_SLUG,
       'johnny-gs-brunch'
     )
     

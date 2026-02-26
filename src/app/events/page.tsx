@@ -56,7 +56,7 @@ export default async function EventsPage() {
   // Get business slug from environment or use default
   const businessSlug = resolveBusinessSlug(
     undefined,
-    process.env.NEXT_PUBLIC_BUSINESS_SLUG,
+    process.env.NEXT_PUBLIC_ORG_SLUG || process.env.NEXT_PUBLIC_BUSINESS_SLUG,
     'johnny-gs-brunch'
   );
   
