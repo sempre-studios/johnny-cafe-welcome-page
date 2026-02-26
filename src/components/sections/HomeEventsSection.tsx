@@ -128,7 +128,9 @@ export function HomeEventsSection({ content: cmsContent }: HomeEventsSectionProp
       )
       .subscribe();
 
-    return () => supabase.removeChannel(channel);
+    return () => {
+      void supabase.removeChannel(channel);
+    };
   }, [businessId]);
 
   const displayEvents =

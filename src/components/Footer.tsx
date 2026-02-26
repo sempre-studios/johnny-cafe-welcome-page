@@ -149,7 +149,7 @@ export default function Footer() {
                     <p className="transition-colors duration-300 footer-meal-label">
                       Dinner{" "}
                       <span className="footer-meal-time">
-                        4:30 PM – 9 PM
+                        5 PM – 10 PM
                       </span>
                     </p>
                   </div>
@@ -190,6 +190,17 @@ export default function Footer() {
                     className="transition-colors duration-300 hover:opacity-80 footer-contact"
                   >
                     647-368-3877
+                  </a>
+                </div>
+
+                {/* Email */}
+                <div className="flex items-start gap-3">
+                  <Mail size={24} strokeWidth={2} className="flex-shrink-0" style={{ color: 'var(--theme-accent)' }} />
+                  <a
+                    href="mailto:johnnygsjazzbar@gmail.com"
+                    className="transition-colors duration-300 hover:opacity-80 footer-contact"
+                  >
+                    johnnygsjazzbar@gmail.com
                   </a>
                 </div>
               </div>
