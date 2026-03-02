@@ -7,7 +7,13 @@ import content from "@/data/content.json";
 import { useScrollReveal } from "@/lib/animations/hooks";
 import OwnerCard from "./OwnerCard";
 
-export default function AboutContentSection() {
+interface AboutContentSectionProps {
+  children?: React.ReactNode;
+  ownerSections?: unknown[];
+  isDraftMode?: boolean;
+}
+
+export default function AboutContentSection({ children }: AboutContentSectionProps) {
   const { theme } = useTheme();
   const contentRef = useScrollReveal();
 
@@ -137,7 +143,7 @@ export default function AboutContentSection() {
               "gap-8 md:gap-12"
             )}
           >
-            {secondSection.owners?.map((owner, index) => (
+            {children || secondSection.owners?.map((owner, index) => (
               <OwnerCard
                 key={index}
                 name={owner.name}

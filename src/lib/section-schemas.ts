@@ -59,6 +59,18 @@ export const HomeEventsSectionSchema = z.object({
 
 export type HomeEventsSectionContent = z.infer<typeof HomeEventsSectionSchema>;
 
+/**
+ * AboutOwnerSection Schema
+ */
+export const AboutOwnerSectionSchema = z.object({
+  name: z.string(),
+  role: z.string(),
+  image: z.string(),
+  description: z.string(),
+});
+
+export type AboutOwnerSectionContent = z.infer<typeof AboutOwnerSectionSchema>;
+
 // ============================================================================
 // Schema Registry
 // ============================================================================
@@ -71,6 +83,7 @@ export const sectionSchemas: Record<string, z.ZodSchema> = {
   HomeAboutSection: HomeAboutSectionSchema,
   HomeMenuSection: HomeMenuSectionSchema,
   HomeEventsSection: HomeEventsSectionSchema,
+  AboutOwnerSection: AboutOwnerSectionSchema,
 };
 
 /**

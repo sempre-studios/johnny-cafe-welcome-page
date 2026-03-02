@@ -87,7 +87,7 @@ export default function OwnerCard({ name, role, image, description }: OwnerCardP
             src={image}
             alt={name}
             fill
-            className="object-cover"
+            className="object-contain"
             unoptimized
           />
         </div>

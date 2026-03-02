@@ -1,6 +1,7 @@
 import { HomeAboutSection } from './sections/HomeAboutSection'
 import { HomeMenuSection } from './sections/HomeMenuSection'
 import { HomeEventsSection } from './sections/HomeEventsSection'
+import { AboutOwnerSection } from './sections/AboutOwnerSection'
 import { normalizeContent } from '@/lib/normalize-content'
 import { prepareSectionContent } from '@/lib/content-utils'
 
@@ -13,7 +14,6 @@ export default function DynamicSection({ component, content }: DynamicSectionPro
   const normalized = normalizeContent(content) as Record<string, unknown>
   const prepared = prepareSectionContent(component, normalized)
 
-  // Hero is static only - never render from CMS to avoid duplicate
   if (component === 'HomeHeroSection') {
     return null
   }
@@ -25,6 +25,8 @@ export default function DynamicSection({ component, content }: DynamicSectionPro
       return <HomeMenuSection content={prepared} />
     case 'HomeEventsSection':
       return <HomeEventsSection content={prepared} />
+    case 'AboutOwnerSection':
+      return <AboutOwnerSection content={prepared} />
     default:
       return (
         <div className="p-4 border rounded-lg">
