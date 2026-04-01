@@ -134,7 +134,7 @@ export default function Nav() {
               data-animate="nav-logo"
             >
               <Image
-                src="/cafe-logo.png"
+                src="/new-logo.png"
                 alt="Johnny G's"
                 width={40}
                 height={20}

@@ -74,7 +74,7 @@ export default function Banner() {
         </span>
         <span className="flex items-baseline gap-2">
           <span className="footer-meal-label" style={{ fontSize: '24px' }}>
-            Jazz
+            Live Jazz
           </span>
           <span className="footer-meal-time">
             {jazz}
@@ -114,7 +114,7 @@ export default function Banner() {
           className="absolute inset-0 flex items-center justify-center gap-2"
         >
           <span className="footer-meal-label" style={{ fontSize: '20px' }}>
-            Jazz
+            Live Jazz
           </span>
           <span className="footer-meal-time" style={{ fontSize: '12px' }}>
             {jazz}
