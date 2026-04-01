@@ -242,7 +242,7 @@ export default function HomeReservation() {
                       options={[
                         { value: "brunch", label: "Brunch" },
                         { value: "dinner", label: "Dinner" },
-                        { value: "jazz", label: "Jazz" },
+                        { value: "jazz", label: "Jazz Dinner" },
                       ]}
                       placeholder="Select meal type"
                     />
