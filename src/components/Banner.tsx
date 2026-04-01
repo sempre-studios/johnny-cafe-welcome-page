@@ -54,6 +54,9 @@ export default function Banner() {
           <span className="footer-meal-label" style={{ fontSize: '24px' }}>
             Brunch
           </span>
+          <span aria-hidden className="opacity-80" style={{ fontSize: '24px', lineHeight: 1 }}>
+            ·
+          </span>
           <span className="footer-meal-time">
             {brunch}
           </span>
@@ -65,6 +68,9 @@ export default function Banner() {
           <span className="footer-meal-label" style={{ fontSize: '24px' }}>
             Dinner
           </span>
+          <span aria-hidden className="opacity-80" style={{ fontSize: '24px', lineHeight: 1 }}>
+            ·
+          </span>
           <span className="footer-meal-time">
             {dinner}
           </span>
@@ -75,6 +81,9 @@ export default function Banner() {
         <span className="flex items-baseline gap-2">
           <span className="footer-meal-label" style={{ fontSize: '24px' }}>
             Live Jazz
+          </span>
+          <span aria-hidden className="opacity-80" style={{ fontSize: '24px', lineHeight: 1 }}>
+            ·
           </span>
           <span className="footer-meal-time">
             {jazz}
@@ -94,6 +103,9 @@ export default function Banner() {
           <span className="footer-meal-label" style={{ fontSize: '20px' }}>
             Brunch
           </span>
+          <span aria-hidden className="opacity-80" style={{ fontSize: '20px', lineHeight: 1 }}>
+            ·
+          </span>
           <span className="footer-meal-time" style={{ fontSize: '12px' }}>
             {brunch}
           </span>
@@ -105,6 +117,9 @@ export default function Banner() {
           <span className="footer-meal-label" style={{ fontSize: '20px' }}>
             Dinner
           </span>
+          <span aria-hidden className="opacity-80" style={{ fontSize: '20px', lineHeight: 1 }}>
+            ·
+          </span>
           <span className="footer-meal-time" style={{ fontSize: '12px' }}>
             {dinner}
           </span>
@@ -115,6 +130,9 @@ export default function Banner() {
         >
           <span className="footer-meal-label" style={{ fontSize: '20px' }}>
             Live Jazz
+          </span>
+          <span aria-hidden className="opacity-80" style={{ fontSize: '20px', lineHeight: 1 }}>
+            ·
           </span>
           <span className="footer-meal-time" style={{ fontSize: '12px' }}>
             {jazz}

@@ -131,7 +131,7 @@ export default function Footer() {
                       MON-SUN
                     </p>
                     <p className="transition-colors duration-300 footer-meal-label">
-                      Brunch{" "}
+                      Brunch{" · "}
                       <span className="footer-meal-time">
                         7 AM – 4 PM
                       </span>
@@ -147,7 +147,7 @@ export default function Footer() {
                       TUE-SUN
                     </p>
                     <p className="transition-colors duration-300 footer-meal-label">
-                      Dinner{" "}
+                      Dinner{" · "}
                       <span className="footer-meal-time">
                         5 PM – 10 PM
                       </span>
@@ -166,7 +166,7 @@ export default function Footer() {
                       href="/events"
                       className="transition-colors duration-300 footer-meal-label hover:opacity-80"
                     >
-                      Live Jazz{" "}
+                      Live Jazz{" · "}
                       <span className="footer-meal-time">
                         8PM till Late
                       </span>
