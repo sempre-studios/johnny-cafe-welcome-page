@@ -85,7 +85,7 @@ export default function ContactPage() {
                         LIVE JAZZ
                       </span>
                       <span className="footer-meal-time">
-                        Thursday – Saturday: 8 PM – 11 PM
+                        Thursday – Saturday: 7 PM – 10 PM
                       </span>
                     </div>
                   </div>

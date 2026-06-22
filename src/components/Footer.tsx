@@ -168,7 +168,7 @@ export default function Footer() {
                     >
                       Live Jazz{" · "}
                       <span className="footer-meal-time">
-                        8PM till Late
+                        7 pm - 10 pm
                       </span>
                     </a>
                   </div>
