@@ -31,7 +31,7 @@ const fjallaOne = localFont({
 });
 
 const hornbillTrial = localFont({
-  src: "./../../public/fonts/Hornbill-Trial-Black.ttf",
+  src: "./../../public/fonts/HornbillTrial-Black.ttf",
   variable: "--font-hornbill-trial",
   display: "swap",
 });
