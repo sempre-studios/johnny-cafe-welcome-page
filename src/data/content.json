@@ -4,9 +4,12 @@
     "established": "1975"
   },
   "banner": {
+    "brunchDays": "MON-SUN",
     "brunch": "7 AM – 4 PM",
-    "dinner": "Tue-Sun 5 PM – 10 PM",
-    "jazz": "Thu-Sat 7 PM – 10 PM"
+    "dinnerDays": "TUE-SUN",
+    "dinner": "5 PM – 10 PM",
+    "jazzDays": "THU-SAT",
+    "jazz": "7 pm - 10 pm"
   },
   "opening": {
     "heading": "We are",

@@ -7,6 +7,9 @@ import { LenisProvider } from "@/contexts/LenisContext";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import { generateRestaurantSchema } from "@/lib/structured-data";
+import { getPageBySlug, getPageSections } from "@/lib/pages";
+import { resolveBusinessSlug } from "@/lib/business-utils";
+import { selectSectionContent } from "@/lib/content-utils";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -146,11 +149,27 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const businessSlug = resolveBusinessSlug(
+    undefined,
+    process.env.NEXT_PUBLIC_ORG_SLUG || process.env.NEXT_PUBLIC_BUSINESS_SLUG,
+    "johnny-gs-brunch"
+  );
+
+  const homePage = await getPageBySlug(businessSlug, "home");
+  let navBannerData: Record<string, unknown> | undefined;
+  if (homePage) {
+    const { sections } = await getPageSections(homePage.id);
+    const navBannerSection = sections.find((s) => s.key === "nav_banner");
+    if (navBannerSection) {
+      navBannerData = selectSectionContent(navBannerSection, false);
+    }
+  }
+
   // Generate Restaurant structured data with jazz venue properties
   const restaurantSchema = generateRestaurantSchema({
     name: "Johnny G's",
@@ -203,9 +222,9 @@ export default function RootLayout({
       >
         <LenisProvider>
           <ThemeProvider>
-            <Nav />
+            <Nav bannerData={navBannerData} />
             {children}
-            <Footer />
+            <Footer bannerData={navBannerData} />
           </ThemeProvider>
         </LenisProvider>
       </body>

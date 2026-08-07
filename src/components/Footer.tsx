@@ -3,13 +3,69 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useMemo } from "react";
 import { cn } from "@/lib/utils";
+import { useSearchParams } from "next/navigation";
+import { useState, useEffect } from "react";
 import { Mail, Instagram, Facebook } from "lucide-react";
 import { CalendarIcon, LocationIcon, PhoneIcon } from "@/components/icons";
+import { resolveBusinessSlug } from "@/lib/business-utils";
+import { selectSectionContent } from "@/lib/content-utils";
+import type { PageSection } from "@/lib/pages";
 import content from "@/data/content.json";
 
-export default function Footer() {
+interface FooterProps {
+  bannerData?: Record<string, unknown>;
+}
+
+export default function Footer({ bannerData }: FooterProps) {
+  const searchParams = useSearchParams();
+  const [liveData, setLiveData] = useState<Record<string, unknown> | undefined>(bannerData);
   const { theme } = useTheme();
+
+  useEffect(() => {
+    setLiveData(bannerData);
+  }, [bannerData]);
+
+  useEffect(() => {
+    const token = searchParams?.get("token");
+    if (!token) return;
+
+    const business = searchParams?.get("business") || undefined;
+    const businessSlug = resolveBusinessSlug(
+      business,
+      process.env.NEXT_PUBLIC_ORG_SLUG || process.env.NEXT_PUBLIC_BUSINESS_SLUG,
+      "johnny-gs-brunch"
+    );
+
+    fetch(
+      `/api/page-sections?businessSlug=${encodeURIComponent(businessSlug)}&pageSlug=home&token=${encodeURIComponent(token)}`,
+      { cache: "no-store" }
+    )
+      .then((res) => res.json())
+      .then(({ sections }) => {
+        const found: PageSection | undefined = sections?.find(
+          (s: PageSection) => s.key === "nav_banner"
+        );
+        if (found) {
+          setLiveData(selectSectionContent(found, true));
+        }
+      })
+      .catch((err) => console.error("Error fetching nav_banner:", err));
+  }, [searchParams]);
+
+  const schedule = useMemo(() => {
+    const defaults = content.banner as Record<string, string>;
+    const overrides: Record<string, string> = {};
+    if (liveData) {
+      for (const [key, value] of Object.entries(liveData)) {
+        if (typeof value === "string") {
+          overrides[key] = value;
+        }
+      }
+    }
+    return { ...defaults, ...overrides };
+  }, [liveData]);
 
   return (
     <footer
@@ -128,12 +184,12 @@ export default function Footer() {
                   <CalendarIcon className="flex-shrink-0" />
                   <div className="flex flex-col lg:flex-row lg:items-center lg:justify-center gap-3">
                     <p className="transition-colors duration-300 footer-days">
-                      MON-SUN
+                      {schedule.brunchDays}
                     </p>
                     <p className="transition-colors duration-300 footer-meal-label">
                       Brunch{" · "}
                       <span className="footer-meal-time">
-                        7 AM – 4 PM
+                        {schedule.brunch}
                       </span>
                     </p>
                   </div>
@@ -144,12 +200,12 @@ export default function Footer() {
                   <CalendarIcon className="flex-shrink-0" />
                   <div className="flex flex-col lg:flex-row lg:items-center lg:justify-center gap-3">
                     <p className="transition-colors duration-300 footer-days">
-                      TUE-SUN
+                      {schedule.dinnerDays}
                     </p>
                     <p className="transition-colors duration-300 footer-meal-label">
                       Dinner{" · "}
                       <span className="footer-meal-time">
-                        5 PM – 10 PM
+                        {schedule.dinner}
                       </span>
                     </p>
                   </div>
@@ -160,7 +216,7 @@ export default function Footer() {
                   <CalendarIcon className="flex-shrink-0" />
                   <div className="flex flex-col lg:flex-row lg:items-center lg:justify-center gap-3">
                     <p className="transition-colors duration-300 footer-days">
-                      THU-SAT
+                      {schedule.jazzDays}
                     </p>
                     <a 
                       href="/events"
@@ -168,7 +224,7 @@ export default function Footer() {
                     >
                       Live Jazz{" · "}
                       <span className="footer-meal-time">
-                        7 pm - 10 pm
+                        {schedule.jazz}
                       </span>
                     </a>
                   </div>
