@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useMemo } from "react";
 import { cn } from "@/lib/utils";
-import { useSearchParams } from "next/navigation";
 import { useState, useEffect } from "react";
 import { Mail, Instagram, Facebook } from "lucide-react";
 import { CalendarIcon, LocationIcon, PhoneIcon } from "@/components/icons";
@@ -19,7 +18,6 @@ interface FooterProps {
 }
 
 export default function Footer({ bannerData }: FooterProps) {
-  const searchParams = useSearchParams();
   const [liveData, setLiveData] = useState<Record<string, unknown> | undefined>(bannerData);
   const { theme } = useTheme();
 
@@ -28,10 +26,11 @@ export default function Footer({ bannerData }: FooterProps) {
   }, [bannerData]);
 
   useEffect(() => {
-    const token = searchParams?.get("token");
+    const url = new URL(window.location.href);
+    const token = url.searchParams.get("token");
     if (!token) return;
 
-    const business = searchParams?.get("business") || undefined;
+    const business = url.searchParams.get("business") || undefined;
     const businessSlug = resolveBusinessSlug(
       business,
       process.env.NEXT_PUBLIC_ORG_SLUG || process.env.NEXT_PUBLIC_BUSINESS_SLUG,
@@ -52,7 +51,7 @@ export default function Footer({ bannerData }: FooterProps) {
         }
       })
       .catch((err) => console.error("Error fetching nav_banner:", err));
-  }, [searchParams]);
+  }, []);
 
   const schedule = useMemo(() => {
     const defaults = content.banner as Record<string, string>;

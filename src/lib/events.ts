@@ -1363,15 +1363,14 @@ export async function getEventGalleryImagesForBusiness(businessSlug: string): Pr
     return businessImages
       .filter(file => file.file_url) // Only include files with URLs
       .map(file => {
-        // Get public URL using Supabase storage API
+        // Build R2 public URL from the file path
         // file_url format: business-slug/gallery/filename.png
-        const { data } = supabaseAdmin.storage
-          .from('gallery')
-          .getPublicUrl(file.file_url)
+        const r2Base = (process.env.R2_PUBLIC_BASE || 'https://pub-0e2de9f86c094f9a9565f828c48dc9f0.r2.dev').replace(/\/$/, '')
+        const r2Url = `${r2Base}/gallery/${file.file_url}`
         
         return {
           id: file.id,
-          url: data.publicUrl,
+          url: r2Url,
           name: file.name || undefined,
         }
       })

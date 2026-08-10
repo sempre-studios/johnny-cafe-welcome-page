@@ -5,7 +5,6 @@ import { StarIcon, CalendarIcon, LocationIcon, PhoneIcon } from "@/components/ic
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { useState, useEffect } from "react";
-import { useSearchParams } from "next/navigation";
 import { resolveBusinessSlug } from "@/lib/business-utils";
 import { selectSectionContent } from "@/lib/content-utils";
 import type { PageSection } from "@/lib/pages";
@@ -13,14 +12,14 @@ import content from "@/data/content.json";
 
 export default function ContactPage() {
   const { theme } = useTheme();
-  const searchParams = useSearchParams();
   const [schedule, setSchedule] = useState<Record<string, string>>(
     content.banner as Record<string, string>
   );
 
   useEffect(() => {
-    const token = searchParams?.get("token");
-    const business = searchParams?.get("business") || undefined;
+    const url = new URL(window.location.href);
+    const token = url.searchParams.get("token");
+    const business = url.searchParams.get("business") || undefined;
     const businessSlug = resolveBusinessSlug(
       business,
       process.env.NEXT_PUBLIC_ORG_SLUG || process.env.NEXT_PUBLIC_BUSINESS_SLUG,
@@ -50,7 +49,7 @@ export default function ContactPage() {
         }
       })
       .catch((err) => console.error("Error fetching nav_banner:", err));
-  }, [searchParams]);
+  }, []);
 
   return (
     <main className="relative min-h-screen bg-theme-primary transition-colors duration-300">
