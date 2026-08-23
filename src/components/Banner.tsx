@@ -70,8 +70,6 @@ export default function Banner({ bannerData }: BannerProps) {
     typeof current.brunch === "string" ? current.brunch : fallback.brunch;
   const dinner =
     typeof current.dinner === "string" ? current.dinner : fallback.dinner;
-  const jazz =
-    typeof current.jazz === "string" ? current.jazz : fallback.jazz;
 
   if (!isMounted) {
     return (
@@ -122,20 +120,6 @@ export default function Banner({ bannerData }: BannerProps) {
             {dinner}
           </span>
         </span>
-        <span className="banner-separator">
-          |
-        </span>
-        <span className="flex items-baseline gap-2">
-          <span className="footer-meal-label" style={{ fontSize: '24px' }}>
-            Live Jazz
-          </span>
-          <span aria-hidden className="opacity-80" style={{ fontSize: '24px', lineHeight: 1 }}>
-            ·
-          </span>
-          <span className="footer-meal-time">
-            {jazz}
-          </span>
-        </span>
       </div>
 
       <div
@@ -169,20 +153,6 @@ export default function Banner({ bannerData }: BannerProps) {
           </span>
           <span className="footer-meal-time" style={{ fontSize: '12px' }}>
             {dinner}
-          </span>
-        </div>
-        <div
-          data-banner-section
-          className="absolute inset-0 flex items-center justify-center gap-2"
-        >
-          <span className="footer-meal-label" style={{ fontSize: '20px' }}>
-            Live Jazz
-          </span>
-          <span aria-hidden className="opacity-80" style={{ fontSize: '20px', lineHeight: 1 }}>
-            ·
-          </span>
-          <span className="footer-meal-time" style={{ fontSize: '12px' }}>
-            {jazz}
           </span>
         </div>
       </div>

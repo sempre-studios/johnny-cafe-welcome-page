@@ -143,26 +143,6 @@ function EventsList({
         <div className="flex justify-between items-center">
           <div className="flex gap-8 md:gap-24">
             <p
-              onClick={() => onTabChange('weekly')}
-              className={cn(
-                "events-tab cursor-pointer",
-                activeTab === 'weekly' && "events-tab-active"
-              )}
-            >
-              Weekly Events
-            </p>
-            {showUpcomingTab && (
-              <p
-                onClick={() => onTabChange('upcoming')}
-                className={cn(
-                  "events-tab cursor-pointer",
-                  activeTab === 'upcoming' && "events-tab-active"
-                )}
-              >
-                Upcoming Events
-              </p>
-            )}
-            <p
               onClick={() => onTabChange('past')}
               className={cn(
                 "events-tab cursor-pointer",

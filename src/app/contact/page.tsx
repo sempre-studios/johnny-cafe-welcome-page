@@ -123,14 +123,6 @@ export default function ContactPage() {
                         {schedule.dinnerDays}: {schedule.dinner}
                       </span>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <span className="footer-contact">
-                        LIVE JAZZ
-                      </span>
-                      <span className="footer-meal-time">
-                        {schedule.jazzDays}: {schedule.jazz}
-                      </span>
-                    </div>
                   </div>
                 </div>
               </div>

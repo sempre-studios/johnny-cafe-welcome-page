@@ -78,7 +78,7 @@ function compareEvents(events1: EventItemData[], events2: EventItemData[]): bool
 
 export default function EventsClient({ events: initialEvents, upcomingEvents, bands }: EventsClientProps) {
   const { theme } = useTheme();
-  const [activeTab, setActiveTab] = useState<EventTab>('weekly');
+  const [activeTab, setActiveTab] = useState<EventTab>('past');
   const [events, setEvents] = useState<EventItemData[]>(initialEvents);
   const [loading, setLoading] = useState(false);
   const [galleryImages, setGalleryImages] = useState<GalleryImage[]>([]);
