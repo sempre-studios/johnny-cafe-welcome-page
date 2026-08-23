@@ -13,7 +13,7 @@ export default function HomeReservation() {
   const { theme } = useTheme();
   const contentRef = useScrollReveal();
   const [partySize, setPartySize] = useState("");
-  const [mealType, setMealType] = useState<"brunch" | "dinner" | "jazz">("brunch");
+  const [mealType, setMealType] = useState<"brunch" | "dinner">("brunch");
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [selectedTime, setSelectedTime] = useState<Date | null>(null);
   const [name, setName] = useState("");
@@ -236,13 +236,12 @@ export default function HomeReservation() {
                       id="meal-type"
                       value={mealType}
                       onChange={(value) => {
-                        setMealType(value as "brunch" | "dinner" | "jazz");
+                        setMealType(value as "brunch" | "dinner");
                         setSelectedTime(null); // Reset time when meal type changes
                       }}
                       options={[
                         { value: "brunch", label: "Brunch" },
                         { value: "dinner", label: "Dinner" },
-                        { value: "jazz", label: "Jazz Dinner" },
                       ]}
                       placeholder="Select meal type"
                     />
@@ -304,16 +303,12 @@ export default function HomeReservation() {
                       minTime={
                         mealType === "brunch"
                           ? new Date(new Date().setHours(7, 0, 0, 0))
-                          : mealType === "dinner"
-                          ? new Date(new Date().setHours(16, 0, 0, 0))
-                          : new Date(new Date().setHours(21, 0, 0, 0))
+                          : new Date(new Date().setHours(16, 0, 0, 0))
                       }
                       maxTime={
                         mealType === "brunch"
                           ? new Date(new Date().setHours(16, 0, 0, 0))
-                          : mealType === "dinner"
-                          ? new Date(new Date().setHours(20, 30, 0, 0))
-                          : new Date(new Date().setHours(23, 30, 0, 0))
+                          : new Date(new Date().setHours(20, 30, 0, 0))
                       }
                       className="w-full transition-colors duration-300 focus:outline-none reservation-datepicker"
                       wrapperClassName="w-full"
