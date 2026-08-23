@@ -4,7 +4,6 @@ import { useState, useEffect } from "react";
 import Image from "next/image";
 import { useTheme } from "@/contexts/ThemeContext";
 import { cn } from "@/lib/utils";
-import { StarIcon } from "@/components/icons";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase-client";
 import { resolveBusinessSlug } from "@/lib/business-utils";
@@ -201,58 +200,32 @@ export function HomeEventsSection({ content: cmsContent }: HomeEventsSectionProp
               "order-1"
             )}
           >
-            <h2 className="section-heading" data-section-component-key="title">
-              {title}
+            <h2 className="section-heading">
+              Private Events & Celebrations
             </h2>
 
-            <div data-section-component-key="content" className="flex flex-col gap-4">
-              {paragraphs.map((paragraph, index) => (
-                <p key={index} className="text-about">
-                  {paragraph}
-                </p>
-              ))}
+            <div className="flex flex-col gap-4">
+              <p className="text-about">
+                Looking for the perfect space to host your next special occasion? Johnny G's offers a warm, inviting atmosphere for birthdays, corporate dinners, and celebrations with family and friends.
+              </p>
+              <p className="text-about">
+                Let our team help you create a memorable evening with elevated dining and cozy Cabbagetown charm.
+              </p>
             </div>
 
-            {displayEvents.length > 0 && (
-              <div className="flex flex-col sm:flex-row gap-4 md:gap-6 mt-4">
-                {displayEvents.slice(0, 2).map((event, index) => {
-                  const dateTimeParts = (event.date || "").split("·").map((s) => s.trim());
-                  const datePart = dateTimeParts[0] || event.date || "";
-                  const timePart = dateTimeParts[1] || "";
-
-                  return (
-                    <div key={index} className="flex flex-col gap-3 flex-1">
-                      <div className="relative w-full aspect-[284/324] overflow-hidden rounded-lg border-2 border-[#B29738]">
-                        {event.image ? (
-                          <Image
-                            src={event.image}
-                            alt={`Toronto jazz night at Johnny G's - ${event.date}`}
-                            fill
-                            className="object-cover"
-                            unoptimized
-                          />
-                        ) : (
-                          <div className="w-full h-full bg-muted flex items-center justify-center">
-                            <span className="text-muted-foreground text-sm">No image</span>
-                          </div>
-                        )}
-                      </div>
-                      <div className="flex items-start gap-3">
-                        <StarIcon className="flex-shrink-0 mt-1" />
-                        <div className="flex flex-col">
-                          <span className="text-about">{datePart}</span>
-                          {timePart && <span className="text-about">{timePart}</span>}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-
-            <div className="flex justify-start mt-4">
+            <div className="flex flex-col sm:flex-row gap-4 md:gap-6 mt-4">
+              <Link href="/contact" className={cn("btn-reservation", "flex items-center gap-2")}>
+                Inquire Now
+                <Image
+                  src="/right-arrow-vector.svg"
+                  alt="Right arrow"
+                  width={20}
+                  height={20}
+                  className={cn("btn-reservation-arrow", "w-5 h-5")}
+                />
+              </Link>
               <Link href="/events" className={cn("btn-reservation", "flex items-center gap-2")}>
-                See All Events
+                View Gallery
                 <Image
                   src="/right-arrow-vector.svg"
                   alt="Right arrow"
@@ -264,25 +237,26 @@ export function HomeEventsSection({ content: cmsContent }: HomeEventsSectionProp
             </div>
           </div>
 
-          <div
-            className={cn(
-              "hidden md:flex items-center justify-center",
-              "md:w-[40%]",
-              "order-2",
-              "md:absolute md:right-0 md:bottom-0 md:top-[-80px] md:h-auto"
-            )}
-          >
-            <div className="relative w-full h-full flex items-end md:items-stretch">
-              <Image
-                src="/assets/imgs/home-events.svg"
-                alt="Live jazz nights at Johnny G's"
-                width={700}
-                height={700}
-                className="w-full h-full object-contain object-bottom"
-                unoptimized
-              />
-            </div>
-          </div>
+        </div>
+      </div>
+
+      <div
+        className={cn(
+          "hidden md:flex items-center justify-center",
+          "md:w-[40%]",
+          "md:absolute md:right-0 md:bottom-0 md:top-0 md:h-auto",
+          "z-10"
+        )}
+      >
+        <div className="relative w-full h-full flex items-end md:items-stretch">
+          <Image
+            src="/assets/imgs/home-events.svg"
+            alt="Private events and celebrations at Johnny G's"
+            width={700}
+            height={700}
+            className="w-full h-full object-contain object-bottom"
+            unoptimized
+          />
         </div>
       </div>
     </section>
