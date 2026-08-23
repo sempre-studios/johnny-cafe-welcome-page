@@ -6,7 +6,7 @@ import { useTheme } from "@/contexts/ThemeContext";
 import EventItem, { EventItemData } from "./EventItem";
 import LazyGalleryImage from "./LazyGalleryImage";
 
-type EventTab = 'weekly' | 'past' | 'gallery';
+type EventTab = 'past' | 'gallery';
 
 export type GalleryImage = {
   id: string;
@@ -110,15 +110,6 @@ function EventsList({
         {/* Tabs */}
         <div className="flex justify-between items-center">
           <div className="flex gap-8 md:gap-24">
-            <p
-              onClick={() => onTabChange('weekly')}
-              className={cn(
-                "events-tab cursor-pointer",
-                activeTab === 'weekly' && "events-tab-active"
-              )}
-            >
-              Weekly Events
-            </p>
             <p
               onClick={() => onTabChange('past')}
               className={cn(

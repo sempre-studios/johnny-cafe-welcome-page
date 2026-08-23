@@ -80,14 +80,6 @@ export default function ContactPage() {
                         Tuesday – Sunday: 4:30 PM – 9 PM
                       </span>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <span className="footer-contact">
-                        LIVE JAZZ
-                      </span>
-                      <span className="footer-meal-time">
-                        Thursday – Saturday: 9 PM – 12 AM
-                      </span>
-                    </div>
                   </div>
                 </div>
               </div>

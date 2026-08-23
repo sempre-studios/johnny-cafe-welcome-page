@@ -18,7 +18,7 @@ interface EventsClientProps {
   bands?: Band[];
 }
 
-type EventTab = 'weekly' | 'past' | 'gallery';
+type EventTab = 'past' | 'gallery';
 
 /**
  * Compare two events arrays to detect differences
@@ -70,7 +70,7 @@ function compareEvents(events1: EventItemData[], events2: EventItemData[]): bool
 
 export default function EventsClient({ events: initialEvents, bands }: EventsClientProps) {
   const { theme } = useTheme();
-  const [activeTab, setActiveTab] = useState<EventTab>('weekly');
+  const [activeTab, setActiveTab] = useState<EventTab>('past');
   const [events, setEvents] = useState<EventItemData[]>(initialEvents);
   const [loading, setLoading] = useState(false);
   const [galleryImages, setGalleryImages] = useState<GalleryImage[]>([]);
@@ -135,7 +135,7 @@ export default function EventsClient({ events: initialEvents, bands }: EventsCli
 
   // Background fetch on mount to check for updates (runs once)
   useEffect(() => {
-    if (hasCheckedForUpdates.current || activeTab !== 'weekly') return;
+    if (hasCheckedForUpdates.current || activeTab !== 'past') return;
 
     const checkForUpdates = async () => {
       hasCheckedForUpdates.current = true;
@@ -148,7 +148,7 @@ export default function EventsClient({ events: initialEvents, bands }: EventsCli
 
       try {
         // Fetch fresh events in the background
-        const response = await fetch(`/api/events?businessSlug=${encodeURIComponent(businessSlug)}&type=weekly`, {
+        const response = await fetch(`/api/events?businessSlug=${encodeURIComponent(businessSlug)}&type=past`, {
           cache: 'no-store' // Ensure we get fresh data
         });
 
@@ -213,7 +213,7 @@ export default function EventsClient({ events: initialEvents, bands }: EventsCli
       return;
     }
 
-    // Fetch events for other tabs (weekly, past)
+    // Fetch events for the past tab
     const fetchEvents = async () => {
       setLoading(true);
       try {
@@ -241,9 +241,9 @@ export default function EventsClient({ events: initialEvents, bands }: EventsCli
       }
     };
 
-    // For weekly tab on initial mount, skip fetch if we have initial events
+    // For past tab on initial mount, skip fetch if we have initial events
     // This preserves the server-rendered initial events
-    const shouldSkipFetch = activeTab === 'weekly' && !hasUsedInitialEvents.current && initialEvents.length > 0;
+    const shouldSkipFetch = activeTab === 'past' && !hasUsedInitialEvents.current && initialEvents.length > 0;
     
     if (shouldSkipFetch) {
       // Mark that we've used initial events (using ref so it persists across re-renders)
@@ -257,7 +257,6 @@ export default function EventsClient({ events: initialEvents, bands }: EventsCli
     }
 
     // Set up real-time subscription (only for event tabs, not gallery)
-    // TypeScript knows activeTab is 'weekly' | 'past' here
     const channel = supabase
       .channel('events-changes')
       .on(
@@ -407,11 +406,7 @@ export default function EventsClient({ events: initialEvents, bands }: EventsCli
               onTabChange={setActiveTab}
               events={events}
               galleryImages={galleryImages}
-              emptyMessage={
-                  activeTab === 'weekly'
-                      ? 'No weekly events at this time. Check back soon!'
-                      : 'No past events available.'
-              }
+              emptyMessage="No past events available."
               loading={loading}
               galleryLoading={galleryLoading}
               onBandClick={handleBandClick}
