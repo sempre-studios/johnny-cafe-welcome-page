@@ -200,7 +200,7 @@ export function HomeEventsSection({ content: cmsContent }: HomeEventsSectionProp
               "order-1"
             )}
           >
-            <h2 className="section-heading">
+            <h2 className="section-heading text-[32px] md:text-[48px]">
               Private Events & Celebrations
             </h2>
 

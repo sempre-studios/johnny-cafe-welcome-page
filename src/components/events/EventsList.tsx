@@ -155,7 +155,7 @@ function EventsList({
             </div>
           ) : (
             <div className="flex flex-col items-center w-full max-w-7xl">
-              <div className="grid grid-cols-3 gap-4 md:gap-6 w-full">
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6 w-full">
                 {visibleGalleryImages.map((image, index) => (
                   <div
                     key={image.id}
