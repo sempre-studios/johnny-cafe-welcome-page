@@ -137,38 +137,6 @@ function EventsList({
         "py-6 md:py-12"
       )}
     >
-      {/* Header Section */}
-      <div className="flex flex-col gap-3 md:gap-6">
-        {/* Tabs */}
-        <div className="flex justify-between items-center">
-          <div className="flex gap-8 md:gap-24">
-            <p
-              onClick={() => onTabChange('past')}
-              className={cn(
-                "events-tab cursor-pointer",
-                activeTab === 'past' && "events-tab-active"
-              )}
-            >
-              Past Events
-            </p>
-          </div>
-          <p
-            onClick={() => onTabChange('gallery')}
-            className={cn(
-              "events-tab cursor-pointer pl-4 md:pl-0",
-              activeTab === 'gallery' && "events-tab-active"
-            )}
-          >
-            Gallery
-          </p>
-        </div>
-
-        {/* Divider */}
-        <div className="flex justify-center">
-          <div className="max-w-7xl w-full h-[1px] bg-theme-accent" />
-        </div>
-      </div>
-
       {/* Content based on active tab */}
       {activeTab === 'gallery' ? (
         /* Gallery Grid */

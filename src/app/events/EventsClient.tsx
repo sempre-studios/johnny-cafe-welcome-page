@@ -7,10 +7,8 @@ import { EventItemData } from "@/components/events/EventItem";
 import EventsList, { GalleryImage } from "@/components/events/EventsList";
 import { supabase } from "@/lib/supabase-client";
 import { resolveBusinessSlug } from "@/lib/business-utils";
-import EventsVibe from "@/components/events/EventsVibe";
-import ArtistsSignUp from "@/components/events/ArtistsSignUp";
 import { Band } from "@/lib/events";
-import { generateMusicVenueSchema, generateJazzEventSchema, generateBreadcrumbSchema } from "@/lib/structured-data";
+import { generateMusicVenueSchema, generateBreadcrumbSchema } from "@/lib/structured-data";
 import Script from "next/script";
 
 interface EventsClientProps {
@@ -78,7 +76,7 @@ function compareEvents(events1: EventItemData[], events2: EventItemData[]): bool
 
 export default function EventsClient({ events: initialEvents, upcomingEvents, bands }: EventsClientProps) {
   const { theme } = useTheme();
-  const [activeTab, setActiveTab] = useState<EventTab>('past');
+  const [activeTab, setActiveTab] = useState<EventTab>('gallery');
   const [events, setEvents] = useState<EventItemData[]>(initialEvents);
   const [loading, setLoading] = useState(false);
   const [galleryImages, setGalleryImages] = useState<GalleryImage[]>([]);
@@ -89,23 +87,6 @@ export default function EventsClient({ events: initialEvents, upcomingEvents, ba
     const hasCheckedForUpdates = useRef(false);
     const [bgTileCount, setBgTileCount] = useState(90);
   const sectionRef = useRef<HTMLDivElement>(null);
-  const [selectedBandId, setSelectedBandId] = useState<string | null>(null);
-
-  const handleBandClick = (bandId: string) => {
-    setSelectedBandId(bandId);
-  };
-
-  // Determine if we should show the Upcoming Events tab
-  const hasUpcomingEvents = Array.isArray(upcomingEvents) && upcomingEvents.length > 0;
-
-  // When switching tabs, seed events with initial data for that tab if available
-  useEffect(() => {
-    if (activeTab === 'weekly') {
-      setEvents(initialEvents);
-    } else if (activeTab === 'upcoming' && hasUpcomingEvents && upcomingEvents) {
-      setEvents(upcomingEvents);
-    }
-  }, [activeTab, initialEvents, upcomingEvents, hasUpcomingEvents]);
 
   // Calculate needed background tiles based on content height
   useEffect(() => {
@@ -381,27 +362,6 @@ export default function EventsClient({ events: initialEvents, upcomingEvents, ba
     url: "https://johnnygsrestaurant.ca",
   });
 
-  const jazzEventSchema = generateJazzEventSchema({
-    name: "Live Jazz Night at Johnny G's",
-    description: "Experience intimate live jazz performances every Thursday, Friday, and Saturday night in Toronto's East End. Featuring talented local musicians in a cozy Cabbagetown setting with full dinner service.",
-    location: {
-      name: "Johnny G's",
-      address: {
-        streetAddress: "478 Parliament St",
-        addressLocality: "Toronto",
-        addressRegion: "ON",
-        postalCode: "M5A 2L3",
-        addressCountry: "CA",
-      },
-    },
-    url: "https://johnnygsrestaurant.ca",
-    startTime: "21:00",
-    endTime: "00:00",
-    days: ["Thursday", "Friday", "Saturday"],
-    imageUrl: "https://johnnygsrestaurant.ca/assets/imgs/events-scene.png",
-    performerName: "Local Toronto Jazz Artists",
-  });
-
   const breadcrumbSchema = generateBreadcrumbSchema([
     { name: "Home", url: "https://johnnygsrestaurant.ca" },
     { name: "Events", url: "https://johnnygsrestaurant.ca/events" },
@@ -414,11 +374,6 @@ export default function EventsClient({ events: initialEvents, upcomingEvents, ba
         id="music-venue-schema"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(musicVenueSchema) }}
-      />
-      <Script
-        id="jazz-event-schema"
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jazzEventSchema) }}
       />
       <Script
         id="breadcrumb-schema"
@@ -474,25 +429,10 @@ export default function EventsClient({ events: initialEvents, upcomingEvents, ba
               onTabChange={setActiveTab}
               events={events}
               galleryImages={galleryImages}
-              emptyMessage={
-                  activeTab === 'weekly'
-                      ? 'No weekly events at this time. Check back soon!'
-                      : activeTab === 'upcoming'
-                      ? 'No upcoming events at this time. Check back soon!'
-                      : 'No past events available.'
-              }
               loading={loading}
               galleryLoading={galleryLoading}
-              onBandClick={handleBandClick}
-              showUpcomingTab={hasUpcomingEvents}
           />
       </section>
-
-      {/* Jazz Night Vibe Section */}
-      <EventsVibe />
-
-      {/* Artists Highlights + Sign Up Section */}
-      <ArtistsSignUp bands={bands} selectedBandId={selectedBandId} />
     </>
   );
 }
