@@ -155,25 +155,6 @@ export default function Footer() {
                   </div>
                 </div>
 
-                {/* Jazz Night - Thursday to Saturday */}
-                <div className="flex items-start gap-5">
-                  <CalendarIcon className="flex-shrink-0" />
-                  <div className="flex flex-col lg:flex-row lg:items-center lg:justify-center gap-3">
-                    <p className="transition-colors duration-300 footer-days">
-                      THU-SAT
-                    </p>
-                    <a 
-                      href="/events"
-                      className="transition-colors duration-300 footer-meal-label hover:opacity-80"
-                    >
-                      Live Jazz{" "}
-                      <span className="footer-meal-time">
-                        8PM till Late
-                      </span>
-                    </a>
-                  </div>
-                </div>
-
                 {/* Address */}
                 <div className="flex items-start gap-3">
                   <LocationIcon className="flex-shrink-0" />

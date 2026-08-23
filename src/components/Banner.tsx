@@ -24,7 +24,7 @@ export default function Banner() {
     return () => window.removeEventListener("resize", checkScreenSize);
   }, []);
 
-  const { brunch, dinner, jazz } = content.banner;
+  const { brunch, dinner } = content.banner;
 
   if (!isMounted) {
     return (
@@ -69,17 +69,6 @@ export default function Banner() {
             {dinner}
           </span>
         </span>
-        <span className="banner-separator">
-          |
-        </span>
-        <span className="flex items-baseline gap-2">
-          <span className="footer-meal-label" style={{ fontSize: '24px' }}>
-            Jazz
-          </span>
-          <span className="footer-meal-time">
-            {jazz}
-          </span>
-        </span>
       </div>
 
       <div
@@ -107,17 +96,6 @@ export default function Banner() {
           </span>
           <span className="footer-meal-time" style={{ fontSize: '12px' }}>
             {dinner}
-          </span>
-        </div>
-        <div
-          data-banner-section
-          className="absolute inset-0 flex items-center justify-center gap-2"
-        >
-          <span className="footer-meal-label" style={{ fontSize: '20px' }}>
-            Jazz
-          </span>
-          <span className="footer-meal-time" style={{ fontSize: '12px' }}>
-            {jazz}
           </span>
         </div>
       </div>
