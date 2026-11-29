@@ -26,14 +26,15 @@ export async function POST(request: NextRequest) {
       mealType: string
       date: string
       time: string
+      name: string
       email: string
       phone: string
     }
     
-    const { partySize, mealType, date, time, email, phone } = body
+    const { partySize, mealType, date, time, name, email, phone } = body
 
     // Validate required fields
-    if (!partySize || !mealType || !date || !time || !email || !phone) {
+    if (!partySize || !mealType || !date || !time || !name || !email || !phone) {
       return NextResponse.json(
         { success: false, error: 'All fields are required' },
         { status: 400 }
@@ -73,7 +74,7 @@ export async function POST(request: NextRequest) {
     // Use NEXT_PUBLIC_ORG_SLUG or fallback to 'johnny-gs-brunch'
     const businessSlug = resolveBusinessSlug(
       undefined,
-      process.env.NEXT_PUBLIC_ORG_SLUG,
+      process.env.NEXT_PUBLIC_ORG_SLUG || process.env.NEXT_PUBLIC_BUSINESS_SLUG,
       'johnny-gs-brunch'
     )
     
@@ -101,8 +102,8 @@ export async function POST(request: NextRequest) {
       // Log error but continue - will try to save anyway
     }
 
-    // Extract customer name from email
-    const customerName = extractCustomerNameFromEmail(email)
+    // Use provided customer name or extract from email as fallback
+    const customerName = name?.trim() || extractCustomerNameFromEmail(email)
 
     // Save reservation to database first
     // If businessId is not found, try to save anyway (database may handle it)
@@ -174,6 +175,7 @@ export async function POST(request: NextRequest) {
         mealType: mealType as string,
         date: date as string,
         time: time as string,
+        name: customerName,
         email: email as string,
         phone: phone as string,
       }, businessId || undefined).then((result) => {

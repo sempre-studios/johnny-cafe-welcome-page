@@ -9,7 +9,7 @@ export default function EventsVibe() {
   const { theme } = useTheme();
 
   return (
-    <section 
+    <section
       className={cn(
         "relative",
         "w-full",
@@ -44,7 +44,9 @@ export default function EventsVibe() {
         className={cn(
           "absolute inset-0 z-10",
           "transition-colors duration-300",
-          theme === "day" ? "overlay-events-vibe-day" : "overlay-events-vibe-night"
+          theme === "day"
+            ? "overlay-events-vibe-day"
+            : "overlay-events-vibe-night"
         )}
       />
 
@@ -57,37 +59,44 @@ export default function EventsVibe() {
 
             <div className="flex flex-col gap-4">
               <p className="about-paragraph">
-              Experience live jazz every Thursday through Saturday at Johnny G&apos;s in Toronto&apos;s vibrant East End. 
-              Step into our cozy Cabbagetown setting where we transform a corner into an 
-              intimate "stage vibe" for live jazz, offering you a front-row seat to spectacular local talent. 
-              Enjoy our flavourful dinner menu at Johnny G&apos;s as the smooth sounds create a perfect, sophisticated atmosphere for a special night out in Toronto&apos;s jazz scene.
+                Experience live jazz every Thursday through Saturday at Johnny
+                G&apos;s in Toronto&apos;s vibrant East End. Step into our cozy
+                Cabbagetown setting where we transform a corner into an intimate
+                "stage vibe" for live jazz, offering you a front-row seat to
+                spectacular local talent. Enjoy our flavourful dinner menu at
+                Johnny G&apos;s as the smooth sounds create a perfect,
+                sophisticated atmosphere for a special night out in
+                Toronto&apos;s jazz scene.
               </p>
             </div>
 
             <div className="events-vibe-policy-box p-6 md:p-8 flex flex-col gap-4 relative">
-                <div className="flex items-center gap-3">
-                  <div className="events-vibe-policy-bullet" />
-                  <span className="events-vibe-policy-text">
-                    LIMITED SEATING
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <div className="events-vibe-policy-bullet" />
-                  <span className="events-vibe-policy-text">
-                    INTIMATE SPACE
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <div className="events-vibe-policy-bullet" />
-                  <span className="events-vibe-policy-text">
-                    FIRST-COME BAR SEATS
-                  </span>
-                </div>
-
-                <ArcedDecor className="absolute bottom-0 right-0 w-16 h-16 md:w-20 md:h-20" />
+              <div className="flex items-center gap-3">
+                <div className="events-vibe-policy-bullet" />
+                <span className="events-vibe-policy-text">LIMITED SEATING</span>
               </div>
+
+              <div className="flex items-center gap-3">
+                <div className="events-vibe-policy-bullet" />
+                <span className="events-vibe-policy-text">INTIMATE SPACE</span>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <div className="events-vibe-policy-bullet" />
+                <span className="events-vibe-policy-text">
+                  $10 LIVE MUSIC COVER PER GUEST (ADDED TO BILL)
+                </span>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <div className="events-vibe-policy-bullet" />
+                <span className="events-vibe-policy-text">
+                  100% OF COVER SUPPORTS OUR MUSICIANS
+                </span>
+              </div>
+
+              <ArcedDecor className="absolute bottom-0 right-0 w-16 h-16 md:w-20 md:h-20" />
+            </div>
           </div>
 
           <div className="relative w-full min-h-[400px] md:min-h-0">

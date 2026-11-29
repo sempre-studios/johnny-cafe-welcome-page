@@ -4,9 +4,12 @@
     "established": "1975"
   },
   "banner": {
+    "brunchDays": "MON-SUN",
     "brunch": "7 AM – 4 PM",
-    "dinner": "Tue-Sun 4:30 PM – 9 PM",
-    "jazz": "Thu-Sat 9 PM – 12 AM"
+    "dinnerDays": "TUE-SUN",
+    "dinner": "5 PM – 10 PM",
+    "jazzDays": "THU-SAT",
+    "jazz": "7 pm - 10 pm"
   },
   "opening": {
     "heading": "We are",
@@ -129,7 +132,7 @@
         {
           "name": "Dinesh Sharma",
           "role": "OWNER",
-          "image": "https://kvirwlcodrpwnwzvfcqr.supabase.co/storage/v1/object/public/gallery/johnny-gs-brunch/gallery/1765347834634-IMG-2624--1-.JPG",
+          "image": "https://pub-0e2de9f86c094f9a9565f828c48dc9f0.r2.dev/gallery/johnny-gs-brunch/gallery/1765347834634-IMG-2624--1-.JPG",
           "description": [
             "Dinesh Sharma is the owner of Johnny G’s and a highly respected chef and hospitality leader with decades of international experience. Over the course of his career, Dinesh has opened and led more than 60 restaurants across the Greater Toronto Area, playing a key role in shaping successful concepts from the ground up",
             "He has served as Head Chef in five-star hotels in India where he refined his craft across diverse cuisines and cultures. His approach to food is driven by precision, creativity, and a deep respect for ingredients — blending global flavors with timeless technique.",
@@ -139,7 +142,7 @@
         {
           "name": "Vivek",
           "role": "PARTNER",
-          "image": "https://kvirwlcodrpwnwzvfcqr.supabase.co/storage/v1/object/public/gallery/johnny-gs-brunch/gallery/1765347796375-0205C9D0-6629-4ED3-A688-965A49B8B1D4.JPG",
+          "image": "https://pub-0e2de9f86c094f9a9565f828c48dc9f0.r2.dev/gallery/johnny-gs-brunch/gallery/1765347796375-0205C9D0-6629-4ED3-A688-965A49B8B1D4.JPG",
           "description": [
             "Vivek is the partner behind the creative direction and guest experience at Johnny G’s, bringing a deeply personal and hands-on vision to the space.",
             "Inspired by the soul of New Orleans jazz culture, Vivek personally shaped the artistic identity of Johnny G’s  from the visual art and design details to the mood, lighting, and flow of the room. Every element was intentionally created to echo the warmth, rhythm, and intimacy of classic jazz bars, while still feeling rooted in the Cabbagetown community.",

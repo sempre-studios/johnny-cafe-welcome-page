@@ -91,10 +91,10 @@ export default function PrivateEventsNotice() {
                 <StarIcon className="w-12 h-12" />
               </div>
               <h3 className="private-events-feature-title">
-                LIVE ENTERTAINMENT
+                LIVE MUSIC
               </h3>
               <p className="text-about">
-                Custom jazz performances available
+                Custom music performances available
               </p>
             </div>
 

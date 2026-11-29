@@ -7,18 +7,24 @@ import { EventItemData } from "@/components/events/EventItem";
 import EventsList, { GalleryImage } from "@/components/events/EventsList";
 import { supabase } from "@/lib/supabase-client";
 import { resolveBusinessSlug } from "@/lib/business-utils";
-import EventsVibe from "@/components/events/EventsVibe";
-import ArtistsSignUp from "@/components/events/ArtistsSignUp";
 import { Band } from "@/lib/events";
-import { generateMusicVenueSchema, generateJazzEventSchema, generateBreadcrumbSchema } from "@/lib/structured-data";
+import { generateMusicVenueSchema, generateBreadcrumbSchema } from "@/lib/structured-data";
 import Script from "next/script";
 
 interface EventsClientProps {
+  /**
+   * Initial weekly events (server-rendered).
+   */
   events: EventItemData[];
+  /**
+   * Initial upcoming one-time events (server-rendered).
+   * Used to decide whether to show the Upcoming tab and as initial data.
+   */
+  upcomingEvents?: EventItemData[];
   bands?: Band[];
 }
 
-type EventTab = 'weekly' | 'past' | 'gallery';
+type EventTab = 'weekly' | 'upcoming' | 'past' | 'gallery';
 
 /**
  * Compare two events arrays to detect differences
@@ -68,9 +74,9 @@ function compareEvents(events1: EventItemData[], events2: EventItemData[]): bool
   return false;
 }
 
-export default function EventsClient({ events: initialEvents, bands }: EventsClientProps) {
+export default function EventsClient({ events: initialEvents, upcomingEvents, bands }: EventsClientProps) {
   const { theme } = useTheme();
-  const [activeTab, setActiveTab] = useState<EventTab>('weekly');
+  const [activeTab, setActiveTab] = useState<EventTab>('gallery');
   const [events, setEvents] = useState<EventItemData[]>(initialEvents);
   const [loading, setLoading] = useState(false);
   const [galleryImages, setGalleryImages] = useState<GalleryImage[]>([]);
@@ -81,11 +87,6 @@ export default function EventsClient({ events: initialEvents, bands }: EventsCli
     const hasCheckedForUpdates = useRef(false);
     const [bgTileCount, setBgTileCount] = useState(90);
   const sectionRef = useRef<HTMLDivElement>(null);
-  const [selectedBandId, setSelectedBandId] = useState<string | null>(null);
-
-  const handleBandClick = (bandId: string) => {
-    setSelectedBandId(bandId);
-  };
 
   // Calculate needed background tiles based on content height
   useEffect(() => {
@@ -114,7 +115,7 @@ export default function EventsClient({ events: initialEvents, bands }: EventsCli
     const fetchBusinessId = async () => {
       const businessSlug = resolveBusinessSlug(
         undefined,
-        process.env.NEXT_PUBLIC_BUSINESS_SLUG,
+        process.env.NEXT_PUBLIC_ORG_SLUG || process.env.NEXT_PUBLIC_BUSINESS_SLUG,
         'johnny-gs-brunch'
       );
 
@@ -142,7 +143,7 @@ export default function EventsClient({ events: initialEvents, bands }: EventsCli
 
       const businessSlug = resolveBusinessSlug(
         undefined,
-        process.env.NEXT_PUBLIC_BUSINESS_SLUG,
+        process.env.NEXT_PUBLIC_ORG_SLUG || process.env.NEXT_PUBLIC_BUSINESS_SLUG,
         'johnny-gs-brunch'
       );
 
@@ -185,22 +186,68 @@ export default function EventsClient({ events: initialEvents, bands }: EventsCli
 
     const businessSlug = resolveBusinessSlug(
       undefined,
-      process.env.NEXT_PUBLIC_BUSINESS_SLUG,
+      process.env.NEXT_PUBLIC_ORG_SLUG || process.env.NEXT_PUBLIC_BUSINESS_SLUG,
       'johnny-gs-brunch'
     );
 
     if (activeTab === 'gallery') {
-      // Fetch gallery images
+      const CACHE_KEY = `gallery-${businessSlug}`;
+      const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+
       const fetchGalleryImages = async () => {
         setGalleryLoading(true);
         try {
-          const response = await fetch(`/api/events?businessSlug=${encodeURIComponent(businessSlug)}&type=gallery`);
-          if (!response.ok) {
-            throw new Error('Failed to fetch gallery images');
+          // 1. Quick count check to see if cache is still valid
+          const countRes = await fetch(
+            `/api/events?businessSlug=${encodeURIComponent(businessSlug)}&type=gallery&countOnly=true`,
+            { cache: 'no-store' }
+          );
+          const { count: serverCount } = countRes.ok ? await countRes.json() : { count: 0 };
+
+          // 2. Check cache - use if count unchanged and cache exists
+          const cached = (() => {
+            try {
+              const raw = sessionStorage.getItem(CACHE_KEY);
+              if (!raw) return null;
+              const { images, totalCount, fetchedAt } = JSON.parse(raw);
+              if (Date.now() - fetchedAt > CACHE_TTL_MS) return null;
+              if (totalCount !== serverCount) return null; // New images added
+              return { images, totalCount };
+            } catch {
+              return null;
+            }
+          })();
+
+          if (cached && cached.images?.length > 0) {
+            setGalleryImages(cached.images);
+            setGalleryLoading(false);
+            return;
           }
-          
+
+          // 3. Fetch full gallery
+          const response = await fetch(
+            `/api/events?businessSlug=${encodeURIComponent(businessSlug)}&type=gallery`,
+            { cache: 'no-store' }
+          );
+          if (!response.ok) throw new Error('Failed to fetch gallery images');
+
           const data = await response.json();
-          setGalleryImages(data.galleryImages || []);
+          const images = data.galleryImages || [];
+          setGalleryImages(images);
+
+          // Cache for next time (if no new images, we'll use this)
+          try {
+            sessionStorage.setItem(
+              CACHE_KEY,
+              JSON.stringify({
+                images,
+                totalCount: data.totalCount ?? images.length,
+                fetchedAt: Date.now(),
+              })
+            );
+          } catch {
+            /* ignore storage errors */
+          }
         } catch (error) {
           console.error('Error fetching gallery images:', error);
           setGalleryImages([]);
@@ -213,11 +260,12 @@ export default function EventsClient({ events: initialEvents, bands }: EventsCli
       return;
     }
 
-    // Fetch events for other tabs (weekly, past)
+    // Fetch events for other tabs (weekly, upcoming, past)
     const fetchEvents = async () => {
       setLoading(true);
       try {
-        const response = await fetch(`/api/events?businessSlug=${encodeURIComponent(businessSlug)}&type=${activeTab}`);
+        const apiType = activeTab === 'upcoming' ? 'live' : activeTab;
+        const response = await fetch(`/api/events?businessSlug=${encodeURIComponent(businessSlug)}&type=${apiType}`);
         if (!response.ok) {
           throw new Error('Failed to fetch events');
         }
@@ -257,7 +305,6 @@ export default function EventsClient({ events: initialEvents, bands }: EventsCli
     }
 
     // Set up real-time subscription (only for event tabs, not gallery)
-    // TypeScript knows activeTab is 'weekly' | 'past' here
     const channel = supabase
       .channel('events-changes')
       .on(
@@ -274,12 +321,13 @@ export default function EventsClient({ events: initialEvents, bands }: EventsCli
           // Refetch events to get the latest state
           const businessSlug = resolveBusinessSlug(
             undefined,
-            process.env.NEXT_PUBLIC_BUSINESS_SLUG,
+            process.env.NEXT_PUBLIC_ORG_SLUG || process.env.NEXT_PUBLIC_BUSINESS_SLUG,
             'johnny-gs-brunch'
           );
           
           try {
-            const response = await fetch(`/api/events?businessSlug=${encodeURIComponent(businessSlug)}&type=${activeTab}`);
+            const apiType = activeTab === 'upcoming' ? 'live' : activeTab;
+            const response = await fetch(`/api/events?businessSlug=${encodeURIComponent(businessSlug)}&type=${apiType}`);
             if (response.ok) {
               const data = await response.json();
               setEvents(data.events || []);
@@ -314,27 +362,6 @@ export default function EventsClient({ events: initialEvents, bands }: EventsCli
     url: "https://johnnygsrestaurant.ca",
   });
 
-  const jazzEventSchema = generateJazzEventSchema({
-    name: "Live Jazz Night at Johnny G's",
-    description: "Experience intimate live jazz performances every Thursday, Friday, and Saturday night in Toronto's East End. Featuring talented local musicians in a cozy Cabbagetown setting with full dinner service.",
-    location: {
-      name: "Johnny G's",
-      address: {
-        streetAddress: "478 Parliament St",
-        addressLocality: "Toronto",
-        addressRegion: "ON",
-        postalCode: "M5A 2L3",
-        addressCountry: "CA",
-      },
-    },
-    url: "https://johnnygsrestaurant.ca",
-    startTime: "21:00",
-    endTime: "00:00",
-    days: ["Thursday", "Friday", "Saturday"],
-    imageUrl: "https://johnnygsrestaurant.ca/assets/imgs/events-scene.png",
-    performerName: "Local Toronto Jazz Artists",
-  });
-
   const breadcrumbSchema = generateBreadcrumbSchema([
     { name: "Home", url: "https://johnnygsrestaurant.ca" },
     { name: "Events", url: "https://johnnygsrestaurant.ca/events" },
@@ -347,11 +374,6 @@ export default function EventsClient({ events: initialEvents, bands }: EventsCli
         id="music-venue-schema"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(musicVenueSchema) }}
-      />
-      <Script
-        id="jazz-event-schema"
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jazzEventSchema) }}
       />
       <Script
         id="breadcrumb-schema"
@@ -407,22 +429,10 @@ export default function EventsClient({ events: initialEvents, bands }: EventsCli
               onTabChange={setActiveTab}
               events={events}
               galleryImages={galleryImages}
-              emptyMessage={
-                  activeTab === 'weekly'
-                      ? 'No weekly events at this time. Check back soon!'
-                      : 'No past events available.'
-              }
               loading={loading}
               galleryLoading={galleryLoading}
-              onBandClick={handleBandClick}
           />
       </section>
-
-      {/* Jazz Night Vibe Section */}
-      <EventsVibe />
-
-      {/* Artists Highlights + Sign Up Section */}
-      <ArtistsSignUp bands={bands} selectedBandId={selectedBandId} />
     </>
   );
 }

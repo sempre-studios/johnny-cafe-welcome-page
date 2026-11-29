@@ -1,6 +1,6 @@
 type Primitive = string | number | boolean
 
-const PRIMITIVE_CANDIDATE_KEYS = ['value', 'text', 'label', 'title', 'name']
+const PRIMITIVE_CANDIDATE_KEYS = ['value', 'text', 'label', 'title', 'name', 'url']
 
 const isPrimitive = (value: unknown): value is Primitive =>
   typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean'

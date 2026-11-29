@@ -14,7 +14,11 @@ import MenuToggle from "@/components/MenuToggle";
 import gsap from "gsap";
 import { StarIcon } from "@/components/icons";
 
-export default function Nav() {
+interface NavProps {
+  bannerData?: Record<string, unknown>;
+}
+
+export default function Nav({ bannerData }: NavProps) {
   const { theme, toggleTheme } = useTheme();
   const { stop, start } = useLenis();
   const pathname = usePathname();
@@ -123,7 +127,7 @@ export default function Nav() {
         )}
       >
         {/* Banner - Above navigation content */}
-        <Banner />
+        <Banner bannerData={bannerData} />
         
         <div className="max-w-[1300px] mx-auto px-4 md:px-8">
           <div className="flex items-center justify-between h-16 sm:h-20">
@@ -134,7 +138,7 @@ export default function Nav() {
               data-animate="nav-logo"
             >
               <Image
-                src="/cafe-logo.png"
+                src="/new-logo.png"
                 alt="Johnny G's"
                 width={40}
                 height={20}

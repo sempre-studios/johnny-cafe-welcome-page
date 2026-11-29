@@ -1300,21 +1300,45 @@ export interface GalleryImage {
 }
 
 /**
- * Get gallery images with Event category for a business
+ * Get gallery image count for a business (lightweight check for cache validation)
+ */
+export async function getGalleryImageCountForBusiness(businessSlug: string): Promise<number> {
+  try {
+    const sanitizedSlug = businessSlug.replace(/[^a-zA-Z0-9-_]/g, '-')
+    const { count, error } = await supabaseAdmin
+      .from('files_assets')
+      .select('id', { count: 'exact', head: true })
+      .eq('type', 'Images')
+      .eq('project', 'Gallery')
+      .ilike('file_url', `%${sanitizedSlug}/gallery/%`)
+
+    if (error) {
+      console.error('Error fetching gallery count:', error)
+      return 0
+    }
+    return count ?? 0
+  } catch (error) {
+    console.error('Error in getGalleryImageCountForBusiness:', error)
+    return 0
+  }
+}
+
+/**
+ * Get gallery images for a business (same source as agency-light gallery at /client/[orgId]/restaurant/gallery)
+ * Shows all gallery images for the business, matching what appears in the client dashboard gallery
  */
 export async function getEventGalleryImagesForBusiness(businessSlug: string): Promise<GalleryImage[]> {
   try {
     // Sanitize business slug for matching
     const sanitizedSlug = businessSlug.replace(/[^a-zA-Z0-9-_]/g, '-')
 
-    // Fetch gallery images with Event category
-    // Filter by file_url containing the business slug (same pattern as agency-light)
+    // Fetch all gallery images (same query pattern as agency-light getGalleryImagesForBusiness)
+    // No image_category filter - show all images uploaded to the gallery
     const { data: filesAssets, error } = await supabaseAdmin
       .from('files_assets')
       .select('id, name, file_url, image_category')
       .eq('type', 'Images')
       .eq('project', 'Gallery')
-      .eq('image_category', 'Event')
       .order('uploaded', { ascending: false })
 
     if (error) {
@@ -1339,15 +1363,14 @@ export async function getEventGalleryImagesForBusiness(businessSlug: string): Pr
     return businessImages
       .filter(file => file.file_url) // Only include files with URLs
       .map(file => {
-        // Get public URL using Supabase storage API
+        // Build R2 public URL from the file path
         // file_url format: business-slug/gallery/filename.png
-        const { data } = supabaseAdmin.storage
-          .from('gallery')
-          .getPublicUrl(file.file_url)
+        const r2Base = (process.env.R2_PUBLIC_BASE || 'https://pub-0e2de9f86c094f9a9565f828c48dc9f0.r2.dev').replace(/\/$/, '')
+        const r2Url = `${r2Base}/gallery/${file.file_url}`
         
         return {
           id: file.id,
-          url: data.publicUrl,
+          url: r2Url,
           name: file.name || undefined,
         }
       })

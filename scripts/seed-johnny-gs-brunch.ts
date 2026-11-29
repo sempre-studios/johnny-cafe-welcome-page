@@ -131,25 +131,9 @@ async function createHomePageWithSections(businessId: string): Promise<void> {
   // Create HomeHeroSection based on content.json
   console.log('\nCreating HomeHeroSection...')
   
-  // Build section content from content.json
   const sectionContent = {
-    address: "478 PARLIAMENT ST",
-    title: "JOHNNY G's",
-    subtitle: "Brunch",
-    established: `EST ${contentData.restaurant.established}`,
-    daysLabel: "MONDAY - SUNDAY",
-    day: {
-      description: "Have brunch at one of the oldest Restaurants in Cabbagetown",
-      hours: contentData.hours.breakfast.time,
-      heroImage: "/home/brunch-frame-bg.jpg"
-    },
-    night: {
-      description: "Have dinner at one of the oldest Restaurants in Cabbagetown",
-      hours: contentData.hours.dinner.time,
-      heroImage: "/home/jazz-frame.jpg"
-    },
-    reservationPhone: contentData.reservations.phone.tel,
-    reservationLabel: contentData.reservations.phone.display,
+    dayImage: "/home/brunch-frame-bg.jpg",
+    nightImage: "/home/jazz-frame.jpg",
   }
   
   // Validate content using Zod schema
@@ -210,6 +194,128 @@ async function createHomePageWithSections(businessId: string): Promise<void> {
     }
     
     console.log(`  ✅ Created section: Home Hero Section`)
+  }
+
+  // Create HomeAboutSection
+  const aboutContent = {
+    title: contentData.about.title,
+    paragraphs: contentData.about.paragraphs,
+  }
+  const aboutValidation = validateSectionContent('HomeAboutSection', aboutContent)
+  if (!aboutValidation.success) throw new Error(`HomeAboutSection validation failed: ${aboutValidation.error}`)
+  
+  const { data: existingAbout } = await supabaseAdmin
+    .from('page_sections_v2')
+    .select('id')
+    .eq('page_id', pageId)
+    .eq('key', 'home_about')
+    .maybeSingle()
+  
+  if (existingAbout) {
+    await supabaseAdmin.from('page_sections_v2').update({
+      label: 'About Section',
+      component: 'HomeAboutSection',
+      position: 2,
+      published_content: aboutValidation.data,
+      draft_content: aboutValidation.data,
+      status: 'published',
+    }).eq('id', existingAbout.id)
+    console.log('  ✅ Updated section: About Section')
+  } else {
+    await supabaseAdmin.from('page_sections_v2').insert({
+      page_id: pageId,
+      org_id: businessId,
+      key: 'home_about',
+      label: 'About Section',
+      component: 'HomeAboutSection',
+      position: 2,
+      published_content: aboutValidation.data,
+      draft_content: aboutValidation.data,
+      status: 'published',
+    })
+    console.log('  ✅ Created section: About Section')
+  }
+
+  // Create HomeMenuSection
+  const menuContent = {
+    title: contentData.menu.title,
+    images: contentData.menu.images,
+  }
+  const menuValidation = validateSectionContent('HomeMenuSection', menuContent)
+  if (!menuValidation.success) throw new Error(`HomeMenuSection validation failed: ${menuValidation.error}`)
+  
+  const { data: existingMenu } = await supabaseAdmin
+    .from('page_sections_v2')
+    .select('id')
+    .eq('page_id', pageId)
+    .eq('key', 'home_menu')
+    .maybeSingle()
+  
+  if (existingMenu) {
+    await supabaseAdmin.from('page_sections_v2').update({
+      label: 'Menu Section',
+      component: 'HomeMenuSection',
+      position: 3,
+      published_content: menuValidation.data,
+      draft_content: menuValidation.data,
+      status: 'published',
+    }).eq('id', existingMenu.id)
+    console.log('  ✅ Updated section: Menu Section')
+  } else {
+    await supabaseAdmin.from('page_sections_v2').insert({
+      page_id: pageId,
+      org_id: businessId,
+      key: 'home_menu',
+      label: 'Menu Section',
+      component: 'HomeMenuSection',
+      position: 3,
+      published_content: menuValidation.data,
+      draft_content: menuValidation.data,
+      status: 'published',
+    })
+    console.log('  ✅ Created section: Menu Section')
+  }
+
+  // Create HomeEventsSection
+  const eventsContent = {
+    title: contentData.events.title,
+    description: contentData.events.description,
+    subtitle: "Johnny G's is located in Toronto's vibrant East End, proud to be Cabbagetown's premier destination for live jazz and exceptional dining.",
+    upcomingEvents: contentData.events.upcomingEvents,
+  }
+  const eventsValidation = validateSectionContent('HomeEventsSection', eventsContent)
+  if (!eventsValidation.success) throw new Error(`HomeEventsSection validation failed: ${eventsValidation.error}`)
+  
+  const { data: existingEvents } = await supabaseAdmin
+    .from('page_sections_v2')
+    .select('id')
+    .eq('page_id', pageId)
+    .eq('key', 'home_events')
+    .maybeSingle()
+  
+  if (existingEvents) {
+    await supabaseAdmin.from('page_sections_v2').update({
+      label: 'Events Section',
+      component: 'HomeEventsSection',
+      position: 4,
+      published_content: eventsValidation.data,
+      draft_content: eventsValidation.data,
+      status: 'published',
+    }).eq('id', existingEvents.id)
+    console.log('  ✅ Updated section: Events Section')
+  } else {
+    await supabaseAdmin.from('page_sections_v2').insert({
+      page_id: pageId,
+      org_id: businessId,
+      key: 'home_events',
+      label: 'Events Section',
+      component: 'HomeEventsSection',
+      position: 4,
+      published_content: eventsValidation.data,
+      draft_content: eventsValidation.data,
+      status: 'published',
+    })
+    console.log('  ✅ Created section: Events Section')
   }
 }
 

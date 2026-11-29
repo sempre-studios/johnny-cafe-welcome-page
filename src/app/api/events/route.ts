@@ -7,7 +7,8 @@ import {
   formatWeeklyEventDate,
   formatWeeklyEventDateUppercase,
   formatInstanceDate,
-  getEventGalleryImagesForBusiness
+  getEventGalleryImagesForBusiness,
+  getGalleryImageCountForBusiness
 } from '@/lib/events'
 import { resolveBusinessSlug } from '@/lib/business-utils'
 
@@ -21,15 +22,28 @@ export async function GET(request: NextRequest) {
     
     const businessSlug = resolveBusinessSlug(
       businessSlugParam || undefined,
-      process.env.NEXT_PUBLIC_BUSINESS_SLUG,
+      process.env.NEXT_PUBLIC_ORG_SLUG || process.env.NEXT_PUBLIC_BUSINESS_SLUG,
       'johnny-gs-brunch'
     )
     
     // Handle gallery images request
     if (type === 'gallery') {
+      const countOnly = searchParams.get('countOnly') === 'true'
+      
+      if (countOnly) {
+        // Lightweight check for cache validation - returns only count
+        const count = await getGalleryImageCountForBusiness(businessSlug)
+        const response = NextResponse.json({ count })
+        response.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=120')
+        return response
+      }
+      
       const galleryImages = await getEventGalleryImagesForBusiness(businessSlug)
-      const response = NextResponse.json({ galleryImages })
-      // Add cache headers for faster subsequent loads (cache for 5 minutes)
+      const response = NextResponse.json({ 
+        galleryImages, 
+        totalCount: galleryImages.length 
+      })
+      // Cache when no new images - 5 min; revalidate to check for updates
       response.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600')
       return response
     }

@@ -3,13 +3,68 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useMemo } from "react";
 import { cn } from "@/lib/utils";
+import { useState, useEffect } from "react";
 import { Mail, Instagram, Facebook } from "lucide-react";
 import { CalendarIcon, LocationIcon, PhoneIcon } from "@/components/icons";
+import { resolveBusinessSlug } from "@/lib/business-utils";
+import { selectSectionContent } from "@/lib/content-utils";
+import type { PageSection } from "@/lib/pages";
 import content from "@/data/content.json";
 
-export default function Footer() {
+interface FooterProps {
+  bannerData?: Record<string, unknown>;
+}
+
+export default function Footer({ bannerData }: FooterProps) {
+  const [liveData, setLiveData] = useState<Record<string, unknown> | undefined>(bannerData);
   const { theme } = useTheme();
+
+  useEffect(() => {
+    setLiveData(bannerData);
+  }, [bannerData]);
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const token = url.searchParams.get("token");
+    if (!token) return;
+
+    const business = url.searchParams.get("business") || undefined;
+    const businessSlug = resolveBusinessSlug(
+      business,
+      process.env.NEXT_PUBLIC_ORG_SLUG || process.env.NEXT_PUBLIC_BUSINESS_SLUG,
+      "johnny-gs-brunch"
+    );
+
+    fetch(
+      `/api/page-sections?businessSlug=${encodeURIComponent(businessSlug)}&pageSlug=home&token=${encodeURIComponent(token)}`,
+      { cache: "no-store" }
+    )
+      .then((res) => res.json())
+      .then(({ sections }) => {
+        const found: PageSection | undefined = sections?.find(
+          (s: PageSection) => s.key === "nav_banner"
+        );
+        if (found) {
+          setLiveData(selectSectionContent(found, true));
+        }
+      })
+      .catch((err) => console.error("Error fetching nav_banner:", err));
+  }, []);
+
+  const schedule = useMemo(() => {
+    const defaults = content.banner as Record<string, string>;
+    const overrides: Record<string, string> = {};
+    if (liveData) {
+      for (const [key, value] of Object.entries(liveData)) {
+        if (typeof value === "string") {
+          overrides[key] = value;
+        }
+      }
+    }
+    return { ...defaults, ...overrides };
+  }, [liveData]);
 
   return (
     <footer
@@ -128,12 +183,12 @@ export default function Footer() {
                   <CalendarIcon className="flex-shrink-0" />
                   <div className="flex flex-col lg:flex-row lg:items-center lg:justify-center gap-3">
                     <p className="transition-colors duration-300 footer-days">
-                      MON-SUN
+                      {schedule.brunchDays}
                     </p>
                     <p className="transition-colors duration-300 footer-meal-label">
-                      Brunch{" "}
+                      Brunch{" · "}
                       <span className="footer-meal-time">
-                        7 AM – 4 PM
+                        {schedule.brunch}
                       </span>
                     </p>
                   </div>
@@ -144,33 +199,14 @@ export default function Footer() {
                   <CalendarIcon className="flex-shrink-0" />
                   <div className="flex flex-col lg:flex-row lg:items-center lg:justify-center gap-3">
                     <p className="transition-colors duration-300 footer-days">
-                      TUE-SUN
+                      {schedule.dinnerDays}
                     </p>
                     <p className="transition-colors duration-300 footer-meal-label">
-                      Dinner{" "}
+                      Dinner{" · "}
                       <span className="footer-meal-time">
-                        4:30 PM – 9 PM
+                        {schedule.dinner}
                       </span>
                     </p>
-                  </div>
-                </div>
-
-                {/* Jazz Night - Thursday to Saturday */}
-                <div className="flex items-start gap-5">
-                  <CalendarIcon className="flex-shrink-0" />
-                  <div className="flex flex-col lg:flex-row lg:items-center lg:justify-center gap-3">
-                    <p className="transition-colors duration-300 footer-days">
-                      THU-SAT
-                    </p>
-                    <a 
-                      href="/events"
-                      className="transition-colors duration-300 footer-meal-label hover:opacity-80"
-                    >
-                      Live Jazz{" "}
-                      <span className="footer-meal-time">
-                        8PM till Late
-                      </span>
-                    </a>
                   </div>
                 </div>
 
@@ -190,6 +226,17 @@ export default function Footer() {
                     className="transition-colors duration-300 hover:opacity-80 footer-contact"
                   >
                     647-368-3877
+                  </a>
+                </div>
+
+                {/* Email */}
+                <div className="flex items-start gap-3">
+                  <Mail size={24} strokeWidth={2} className="flex-shrink-0" style={{ color: 'var(--theme-accent)' }} />
+                  <a
+                    href="mailto:johnnygsjazzbar@gmail.com"
+                    className="transition-colors duration-300 hover:opacity-80 footer-contact"
+                  >
+                    johnnygsjazzbar@gmail.com
                   </a>
                 </div>
               </div>

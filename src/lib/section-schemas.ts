@@ -15,29 +15,61 @@ import { z } from "zod";
 
 /**
  * HomeHeroSection Schema
- * Enforces flat structure with theme-dependent day/night content
  */
 export const HomeHeroSectionSchema = z.object({
-  address: z.string(),
-  title: z.string(),
-  subtitle: z.string(),
-  established: z.string(),
-  daysLabel: z.string(),
-  day: z.object({
-    description: z.string(),
-    hours: z.string(),
-    heroImage: z.string(), // Path to image
-  }),
-  night: z.object({
-    description: z.string(),
-    hours: z.string(),
-    heroImage: z.string(), // Path to image
-  }),
-  reservationPhone: z.string(),
-  reservationLabel: z.string(),
+  dayImage: z.string(),
+  nightImage: z.string(),
 });
 
 export type HomeHeroSectionContent = z.infer<typeof HomeHeroSectionSchema>;
+
+/**
+ * HomeAboutSection Schema
+ */
+export const HomeAboutSectionSchema = z.object({
+  title: z.string(),
+  content: z.string(),
+});
+
+export type HomeAboutSectionContent = z.infer<typeof HomeAboutSectionSchema>;
+
+/**
+ * HomeMenuSection Schema
+ */
+export const HomeMenuSectionSchema = z.object({
+  title: z.string(),
+  images: z.array(z.string()),
+});
+
+export type HomeMenuSectionContent = z.infer<typeof HomeMenuSectionSchema>;
+
+/**
+ * HomeEventsSection Schema
+ */
+export const HomeEventsSectionSchema = z.object({
+  title: z.string(),
+  content: z.string(),
+  upcomingEvents: z.array(
+    z.object({
+      image: z.string(),
+      date: z.string(),
+    })
+  ).optional().default([]),
+});
+
+export type HomeEventsSectionContent = z.infer<typeof HomeEventsSectionSchema>;
+
+/**
+ * AboutOwnerSection Schema
+ */
+export const AboutOwnerSectionSchema = z.object({
+  name: z.string(),
+  role: z.string(),
+  image: z.string(),
+  description: z.string(),
+});
+
+export type AboutOwnerSectionContent = z.infer<typeof AboutOwnerSectionSchema>;
 
 // ============================================================================
 // Schema Registry
@@ -48,6 +80,10 @@ export type HomeHeroSectionContent = z.infer<typeof HomeHeroSectionSchema>;
  */
 export const sectionSchemas: Record<string, z.ZodSchema> = {
   HomeHeroSection: HomeHeroSectionSchema,
+  HomeAboutSection: HomeAboutSectionSchema,
+  HomeMenuSection: HomeMenuSectionSchema,
+  HomeEventsSection: HomeEventsSectionSchema,
+  AboutOwnerSection: AboutOwnerSectionSchema,
 };
 
 /**

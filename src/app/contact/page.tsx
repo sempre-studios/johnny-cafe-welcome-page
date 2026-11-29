@@ -4,9 +4,52 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { StarIcon, CalendarIcon, LocationIcon, PhoneIcon } from "@/components/icons";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
+import { useState, useEffect } from "react";
+import { resolveBusinessSlug } from "@/lib/business-utils";
+import { selectSectionContent } from "@/lib/content-utils";
+import type { PageSection } from "@/lib/pages";
+import content from "@/data/content.json";
 
 export default function ContactPage() {
   const { theme } = useTheme();
+  const [schedule, setSchedule] = useState<Record<string, string>>(
+    content.banner as Record<string, string>
+  );
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const token = url.searchParams.get("token");
+    const business = url.searchParams.get("business") || undefined;
+    const businessSlug = resolveBusinessSlug(
+      business,
+      process.env.NEXT_PUBLIC_ORG_SLUG || process.env.NEXT_PUBLIC_BUSINESS_SLUG,
+      "johnny-gs-brunch"
+    );
+
+    fetch(
+      `/api/page-sections?businessSlug=${encodeURIComponent(businessSlug)}&pageSlug=home${
+        token ? `&token=${encodeURIComponent(token)}` : ""
+      }`,
+      { cache: "no-store" }
+    )
+      .then((res) => res.json())
+      .then(({ sections }) => {
+        const found: PageSection | undefined = sections?.find(
+          (s: PageSection) => s.key === "nav_banner"
+        );
+        if (found) {
+          const cms = selectSectionContent(found, !!token) as Record<string, unknown>;
+          const overrides: Record<string, string> = {};
+          for (const [key, value] of Object.entries(cms)) {
+            if (typeof value === "string") {
+              overrides[key] = value;
+            }
+          }
+          setSchedule((prev) => ({ ...prev, ...overrides }));
+        }
+      })
+      .catch((err) => console.error("Error fetching nav_banner:", err));
+  }, []);
 
   return (
     <main className="relative min-h-screen bg-theme-primary transition-colors duration-300">
@@ -61,7 +104,7 @@ export default function ContactPage() {
                 <CalendarIcon className="w-6 h-6 flex-shrink-0 mt-1" />
                 <div className="flex flex-col gap-2">
                   <h2 className="footer-days transition-colors duration-300">
-                    MONDAY - SUNDAY
+                    {schedule.brunchDays}
                   </h2>
                   <div className="flex flex-col gap-1 transition-colors duration-300">
                     <div className="flex items-center gap-2">
@@ -69,7 +112,7 @@ export default function ContactPage() {
                         BRUNCH
                       </span>
                       <span className="footer-meal-time">
-                        7 AM – 4 PM
+                        {schedule.brunch}
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
@@ -77,15 +120,7 @@ export default function ContactPage() {
                         DINNER
                       </span>
                       <span className="footer-meal-time">
-                        Tuesday – Sunday: 4:30 PM – 9 PM
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="footer-contact">
-                        LIVE JAZZ
-                      </span>
-                      <span className="footer-meal-time">
-                        Thursday – Saturday: 9 PM – 12 AM
+                        {schedule.dinnerDays}: {schedule.dinner}
                       </span>
                     </div>
                   </div>

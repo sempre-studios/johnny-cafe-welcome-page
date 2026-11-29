@@ -13,9 +13,10 @@ export default function HomeReservation() {
   const { theme } = useTheme();
   const contentRef = useScrollReveal();
   const [partySize, setPartySize] = useState("");
-  const [mealType, setMealType] = useState<"brunch" | "dinner" | "jazz">("brunch");
+  const [mealType, setMealType] = useState<"brunch" | "dinner">("brunch");
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [selectedTime, setSelectedTime] = useState<Date | null>(null);
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -27,7 +28,7 @@ export default function HomeReservation() {
     setError("");
 
     // Basic validation
-    if (!partySize || !selectedDate || !selectedTime || !email || !phone) {
+    if (!partySize || !selectedDate || !selectedTime || !name || !email || !phone) {
       setError("Please fill in all fields");
       return;
     }
@@ -53,6 +54,7 @@ export default function HomeReservation() {
           mealType,
           date: formattedDate,
           time: formattedTime,
+          name,
           email,
           phone,
         }),
@@ -234,13 +236,12 @@ export default function HomeReservation() {
                       id="meal-type"
                       value={mealType}
                       onChange={(value) => {
-                        setMealType(value as "brunch" | "dinner" | "jazz");
+                        setMealType(value as "brunch" | "dinner");
                         setSelectedTime(null); // Reset time when meal type changes
                       }}
                       options={[
                         { value: "brunch", label: "Brunch" },
                         { value: "dinner", label: "Dinner" },
-                        { value: "jazz", label: "Jazz" },
                       ]}
                       placeholder="Select meal type"
                     />
@@ -302,16 +303,12 @@ export default function HomeReservation() {
                       minTime={
                         mealType === "brunch"
                           ? new Date(new Date().setHours(7, 0, 0, 0))
-                          : mealType === "dinner"
-                          ? new Date(new Date().setHours(16, 0, 0, 0))
-                          : new Date(new Date().setHours(21, 0, 0, 0))
+                          : new Date(new Date().setHours(16, 0, 0, 0))
                       }
                       maxTime={
                         mealType === "brunch"
                           ? new Date(new Date().setHours(16, 0, 0, 0))
-                          : mealType === "dinner"
-                          ? new Date(new Date().setHours(20, 30, 0, 0))
-                          : new Date(new Date().setHours(23, 30, 0, 0))
+                          : new Date(new Date().setHours(20, 30, 0, 0))
                       }
                       className="w-full transition-colors duration-300 focus:outline-none reservation-datepicker"
                       wrapperClassName="w-full"
@@ -319,7 +316,26 @@ export default function HomeReservation() {
                   </div>
                 </div>
 
-                {/* Row 3: Email */}
+                {/* Row 3: Name */}
+                <div className="flex flex-col gap-2">
+                  <label
+                    htmlFor="name"
+                    className="reservation-label"
+                  >
+                    NAME
+                  </label>
+                  <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    required
+                    className="reservation-input"
+                  />
+                </div>
+
+                {/* Row 4: Email */}
                 <div className="flex flex-col gap-2">
                   <label
                     htmlFor="email"
@@ -338,7 +354,7 @@ export default function HomeReservation() {
                   />
                 </div>
 
-                {/* Row 4: Phone */}
+                {/* Row 5: Phone */}
                 <div className="flex flex-col gap-2">
                   <label
                     htmlFor="phone"
